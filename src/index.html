@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#030508">
+    <title>Spark 1</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/main.css">
+    <style>
+        /* Failsafe: Force show app after 3 seconds */
+        @keyframes forceShow {
+            0% {
+                display: none;
+            }
+
+            100% {
+                display: flex !important;
+            }
+        }
+
+        #app {
+            animation: forceShow 0s 3s forwards;
+        }
+
+        #splashScreen {
+            animation: fadeOut 0.5s 2.5s forwards;
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none;
+            }
+        }
+
+        @keyframes logoFloat {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Splash Screen -->
+    <div class="splash-screen" id="splashScreen">
+        <div class="splash-content">
+            <div class="splash-logo">
+                <!-- Animated Drone Graphic -->
+                <div class="drone-icon">
+                    <div class="drone-body"></div>
+                    <div class="drone-arm arm-1"></div>
+                    <div class="drone-arm arm-2"></div>
+                    <div class="drone-arm arm-3"></div>
+                    <div class="drone-arm arm-4"></div>
+                    <div class="drone-prop prop-1"></div>
+                    <div class="drone-prop prop-2"></div>
+                    <div class="drone-prop prop-3"></div>
+                    <div class="drone-prop prop-4"></div>
+                </div>
+            </div>
+            <div class="splash-text">
+                <div class="splash-title">SPARK <span class="accent">1</span></div>
+                <div class="splash-subtitle">DRONE CONTROL SYSTEM</div>
+            </div>
+            <div class="splash-loader">
+                <div class="loader-bar"></div>
+            </div>
+            <div class="splash-version">v3.2 • by Rayees</div>
+        </div>
+        <div class="splash-corners">
+            <div class="corner corner-tl"></div>
+            <div class="corner corner-tr"></div>
+            <div class="corner corner-bl"></div>
+            <div class="corner corner-br"></div>
+        </div>
+    </div>
+
+    <!-- Animated Background -->
+    <div class="bg-container">
+        <div class="bg-gradient"></div>
+        <div class="bg-grid"></div>
+        <div class="bg-particles" id="particles"></div>
+        <div class="bg-flare"></div>
+    </div>
+
+    <!-- Main App Container -->
+    <div id="app" class="app-container">
+
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <div class="logo">
+                    <img src="images/spark1-logo.png" alt="Spark 1"
+                        style="width: 40px; height: 40px; border-radius: 50%; margin-right: 12px; box-shadow: 0 0 10px rgba(0, 243, 255, 0.4);">
+                    <span class="logo-text">SPARK <span class="logo-accent">1</span></span>
+                </div>
+            </div>
+            <div class="header-center">
+                <div class="battery-indicator" id="mainBatteryIndicator" style="display: none;">
+                    <span class="battery-icon">🔋</span>
+                    <span class="battery-percent" id="mainBatteryPercent">--%</span>
+                </div>
+                <div class="status-indicator" id="connectionStatus" onclick="toggleConnection()">
+                    <div class="status-dot"></div>
+                    <span class="status-text">TAP TO CONNECT</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <button class="header-btn wifi-btn" onclick="openWifiSettings()">
+                    <span>WIFI</span>
+                </button>
+                <button class="header-btn" onclick="openSettings()">
+                    <span class="icon-gear">⚙</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- ==================== PAGES ==================== -->
+
+        <!-- PAGE: Control (Home) -->
+        <main class="page active" id="pageControl">
+            <!-- Hero Logo Section -->
+            <div
+                style="display: flex; justify-content: center; align-items: center; padding: 20px 0; margin-bottom: 20px;">
+                <img src="images/spark1-logo.png" alt="Spark 1 AI Flight Intelligence" style="width: 200px; height: 200px; border-radius: 50%; object-fit: cover; 
+                            box-shadow: 0 0 40px rgba(0, 243, 255, 0.8), 0 0 80px rgba(255, 215, 0, 0.4), 
+                            0 10px 30px rgba(0, 0, 0, 0.5); 
+                            animation: heroGlow 3s ease-in-out infinite;">
+            </div>
+
+            <section class="hero">
+                <div class="hero-badge">CONTROL INTERFACE</div>
+                <h1 class="hero-title">
+                    <span class="title-line">SELECT YOUR</span>
+                    <span class="title-main">CONTROLLER</span>
+                </h1>
+                <p class="hero-subtitle">Choose from 8 unique flight control interfaces</p>
+            </section>
+
+            <div class="transmitter-grid">
+                <!-- Transmitter Cards -->
+                <div class="transmitter-card" onclick="loadTransmitter(1)">
+                    <div class="card-glow"></div>
+                    <div class="card-number">01</div>
+                    <div class="card-content">
+                        <div class="card-icon card-icon-text">01</div>
+                        <h3 class="card-title">TWIN STICK</h3>
+                        <p class="card-desc">Classic dual joystick control</p>
+                        <div class="card-tags">
+                            <span class="tag">Joysticks</span>
+                            <span class="tag">Analog</span>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <span class="launch-text">LAUNCH</span>
+                        <span class="card-arrow">→</span>
+                    </div>
+                </div>
+
+                <div class="transmitter-card" onclick="loadTransmitter(2)">
+                    <div class="card-glow"></div>
+                    <div class="card-number">02</div>
+                    <div class="card-content">
+                        <div class="card-icon card-icon-text">02</div>
+                        <h3 class="card-title">BUTTON PRO</h3>
+                        <p class="card-desc">Discrete button controls with ARM lock</p>
+                        <div class="card-tags">
+                            <span class="tag">Simple</span>
+                            <span class="tag">Safe</span>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <span class="launch-text">LAUNCH</span>
+                        <span class="card-arrow">→</span>
+                    </div>
+                </div>
+
+                <div class="transmitter-card featured" onclick="loadTransmitter(3)">
+                    <div class="card-glow"></div>
+                    <div class="card-badge">RECOMMENDED</div>
+                    <div class="card-number">03</div>
+                    <div class="card-content">
+                        <div class="card-icon card-icon-text">03</div>
+                        <h3 class="card-title">KINETIC D-PAD</h3>
+                        <p class="card-desc">Cross-style controls with failsafe</p>
+                        <div class="card-tags">
+                            <span class="tag pro">Pro</span>
+                            <span class="tag">Failsafe</span>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <span class="launch-text">LAUNCH</span>
+                        <span class="card-arrow">→</span>
+                    </div>
+                </div>
+
+                <div class="transmitter-card" onclick="loadTransmitter(4)">
+                    <div class="card-glow"></div>
+                    <div class="card-number">04</div>
+                    <div class="card-content">
+                        <div class="card-icon card-icon-text">04</div>
+                        <h3 class="card-title">ELITE GRID</h3>
+                        <p class="card-desc">Premium button layout with telemetry</p>
+                        <div class="card-tags">
+                            <span class="tag">Premium</span>
+                            <span class="tag">Visual</span>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <span class="launch-text">LAUNCH</span>
+                        <span class="card-arrow">→</span>
+                    </div>
+                </div>
+
+                <div class="transmitter-card" onclick="loadTransmitter(5)">
+                    <div class="card-glow"></div>
+                    <div class="card-number">05</div>
+                    <div class="card-content">
+                        <div class="card-icon card-icon-text">05</div>
+                        <h3 class="card-title">KINETIC STICK</h3>
+                        <p class="card-desc">Slider throttle + joystick control</p>
+                        <div class="card-tags">
+                            <span class="tag">Advanced</span>
+                            <span class="tag">Joystick</span>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <span class="launch-text">LAUNCH</span>
+                        <span class="card-arrow">→</span>
+                    </div>
+                </div>
+
+                <div class="transmitter-card featured" onclick="loadTransmitter(6)">
+                    <div class="card-glow"></div>
+                    <div class="card-badge">NEW</div>
+                    <div class="card-number">06</div>
+                    <div class="card-content">
+                        <div class="card-icon card-icon-text">06</div>
+                        <h3 class="card-title">KINETIC HYBRID</h3>
+                        <p class="card-desc">Slider throttle + D-pad controls</p>
+                        <div class="card-tags">
+                            <span class="tag pro">Ultimate</span>
+                            <span class="tag">D-Pad</span>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <span class="launch-text">LAUNCH</span>
+                        <span class="card-arrow">→</span>
+                    </div>
+                </div>
+
+                <div class="transmitter-card featured" onclick="loadTransmitter(7)">
+                    <div class="card-glow"></div>
+                    <div class="card-badge">NEW</div>
+                    <div class="card-number">07</div>
+                    <div class="card-content">
+                        <div class="card-icon card-icon-text">07</div>
+                        <h3 class="card-title">SLIDER PRO</h3>
+                        <p class="card-desc">Dual sliders for pitch & roll control</p>
+                        <div class="card-tags">
+                            <span class="tag pro">Ultimate</span>
+                            <span class="tag">Sliders</span>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <span class="launch-text">LAUNCH</span>
+                        <span class="card-arrow">→</span>
+                    </div>
+                </div>
+
+                <div class="transmitter-card featured" onclick="loadTransmitter(8)">
+                    <div class="card-glow"></div>
+                    <div class="card-badge">FPV</div>
+                    <div class="card-number">08</div>
+                    <div class="card-content">
+                        <div class="card-icon card-icon-text">08</div>
+                        <h3 class="card-title">FPV CAM PRO</h3>
+                        <p class="card-desc">Live ESP32-CAM feed + slider controls</p>
+                        <div class="card-tags">
+                            <span class="tag pro">FPV</span>
+                            <span class="tag">Camera</span>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <span class="launch-text">LAUNCH</span>
+                        <span class="card-arrow">→</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="quick-stats">
+                <div class="quick-stat">
+                    <span class="qs-icon icon-styled">▲</span>
+                    <span class="qs-value" id="totalFlights">0</span>
+                    <span class="qs-label">Flights</span>
+                </div>
+                <div class="quick-stat">
+                    <span class="qs-icon icon-styled">◔</span>
+                    <span class="qs-value" id="totalTime">00:00</span>
+                    <span class="qs-label">Flight Time</span>
+                </div>
+                <div class="quick-stat">
+                    <span class="qs-icon icon-styled">◉</span>
+                    <span class="qs-value" id="droneIpDisplay">192.168.4.1</span>
+                    <span class="qs-label">IP</span>
+                </div>
+            </div>
+        </main>
+
+        <!-- PAGE: Drone Specs -->
+        <main class="page" id="pageSpecs">
+            <div class="page-header">
+                <h2 class="page-title">DRONE SPECS</h2>
+                <p class="page-subtitle">Your Spark 1 specifications</p>
+            </div>
+
+            <div class="specs-container">
+                <div class="spec-group">
+                    <div class="spec-row">
+                        <span class="spec-label">🏷️ Drone Name</span>
+                        <input type="text" class="spec-input" id="specName" placeholder="Spark 1">
+                    </div>
+                    <div class="spec-row">
+                        <span class="spec-label">🔧 Frame Type</span>
+                        <input type="text" class="spec-input" id="specFrame" placeholder="Quadcopter 5 inch">
+                    </div>
+                    <div class="spec-row">
+                        <span class="spec-label">⚙️ Motors</span>
+                        <input type="text" class="spec-input" id="specMotors" placeholder="2205 2300KV">
+                    </div>
+                    <div class="spec-row">
+                        <span class="spec-label">🌀 Propellers</span>
+                        <input type="text" class="spec-input" id="specProps" placeholder="5045 Tri-blade">
+                    </div>
+                    <div class="spec-row">
+                        <span class="spec-label">🧠 Flight Controller</span>
+                        <input type="text" class="spec-input" id="specFC" placeholder="ESP32 / F405">
+                    </div>
+                    <div class="spec-row">
+                        <span class="spec-label">🔋 Battery</span>
+                        <input type="text" class="spec-input" id="specBattery" placeholder="3S 1500mAh LiPo">
+                    </div>
+                    <div class="spec-row">
+                        <span class="spec-label">⚖️ Weight</span>
+                        <input type="text" class="spec-input" id="specWeight" placeholder="350g">
+                    </div>
+                    <div class="spec-row">
+                        <span class="spec-label">⏱️ Max Flight Time</span>
+                        <input type="text" class="spec-input" id="specFlightTime" placeholder="10 minutes">
+                    </div>
+                    <div class="spec-row">
+                        <span class="spec-label">📅 Build Date</span>
+                        <input type="text" class="spec-input" id="specBuildDate" placeholder="December 2024">
+                    </div>
+                    <div class="spec-row full">
+                        <span class="spec-label">📝 Notes</span>
+                        <textarea class="spec-textarea" id="specNotes"
+                            placeholder="Custom FPV build, optimized for freestyle..."></textarea>
+                    </div>
+                </div>
+                <button class="btn btn-primary full-width" onclick="saveSpecs()">💾 Save Specifications</button>
+            </div>
+        </main>
+
+        <!-- PAGE: Flight Log -->
+        <main class="page" id="pageLog">
+            <div class="page-header">
+                <h2 class="page-title">📊 FLIGHT LOG</h2>
+                <p class="page-subtitle">Track your flying sessions</p>
+            </div>
+
+            <div class="log-stats">
+                <div class="log-stat-card">
+                    <div class="lsc-icon">🛫</div>
+                    <div class="lsc-value" id="logTotalFlights">0</div>
+                    <div class="lsc-label">Total Flights</div>
+                </div>
+                <div class="log-stat-card">
+                    <div class="lsc-icon">⏱️</div>
+                    <div class="lsc-value" id="logTotalTime">00:00:00</div>
+                    <div class="lsc-label">Total Time</div>
+                </div>
+                <div class="log-stat-card">
+                    <div class="lsc-icon">📅</div>
+                    <div class="lsc-value" id="logLastFlight">Never</div>
+                    <div class="lsc-label">Last Flight</div>
+                </div>
+            </div>
+
+            <div class="log-actions">
+                <button class="btn btn-primary" onclick="logFlight()">➕ Log New Flight</button>
+                <button class="btn btn-secondary" onclick="clearFlightLog()">🗑️ Clear Log</button>
+            </div>
+
+            <div class="flight-history">
+                <h3 class="section-title">Recent Flights</h3>
+                <div class="flight-list" id="flightList">
+                    <div class="empty-state">No flights logged yet. Start flying!</div>
+                </div>
+            </div>
+        </main>
+
+        <!-- PAGE: Pilot Profile -->
+        <main class="page" id="pageProfile">
+            <div class="page-header">
+                <h2 class="page-title">👨‍✈️ PILOT PROFILE</h2>
+                <p class="page-subtitle">Your pilot identity card</p>
+            </div>
+
+            <div class="profile-card">
+                <div class="profile-avatar">👨‍✈️</div>
+                <div class="profile-fields">
+                    <div class="profile-row">
+                        <span class="profile-label">Pilot Name</span>
+                        <input type="text" class="profile-input" id="pilotName" placeholder="Rayees">
+                    </div>
+                    <div class="profile-row">
+                        <span class="profile-label">Callsign</span>
+                        <input type="text" class="profile-input" id="pilotCallsign" placeholder="SPARK1_PILOT">
+                    </div>
+                    <div class="profile-row">
+                        <span class="profile-label">Experience</span>
+                        <select class="profile-select" id="pilotExperience">
+                            <option value="beginner">Beginner</option>
+                            <option value="intermediate" selected>Intermediate</option>
+                            <option value="advanced">Advanced</option>
+                            <option value="expert">Expert</option>
+                        </select>
+                    </div>
+                    <div class="profile-row">
+                        <span class="profile-label">Flying Since</span>
+                        <input type="text" class="profile-input" id="pilotSince" placeholder="2024">
+                    </div>
+                    <div class="profile-row">
+                        <span class="profile-label">Email (optional)</span>
+                        <input type="email" class="profile-input" id="pilotEmail" placeholder="your@email.com">
+                    </div>
+                    <div class="profile-row">
+                        <span class="profile-label">Instagram</span>
+                        <input type="text" class="profile-input" id="pilotInstagram" placeholder="@yourusername">
+                    </div>
+                    <div class="profile-row">
+                        <span class="profile-label">YouTube</span>
+                        <input type="text" class="profile-input" id="pilotYouTube" placeholder="Channel name">
+                    </div>
+                </div>
+                <button class="btn btn-primary full-width" onclick="saveProfile()">💾 Save Profile</button>
+            </div>
+        </main>
+
+        <!-- PAGE: Pre-Flight Checklist -->
+        <main class="page" id="pageChecklist">
+            <div class="page-header">
+                <h2 class="page-title">✅ PRE-FLIGHT CHECK</h2>
+                <p class="page-subtitle">Safety first! Complete before flying</p>
+            </div>
+
+            <div class="checklist-container">
+                <div class="checklist-item" onclick="toggleCheck(this)">
+                    <div class="check-box">✓</div>
+                    <div class="check-text">Battery charged above 80%</div>
+                </div>
+                <div class="checklist-item" onclick="toggleCheck(this)">
+                    <div class="check-box">✓</div>
+                    <div class="check-text">Propellers secure and undamaged</div>
+                </div>
+                <div class="checklist-item" onclick="toggleCheck(this)">
+                    <div class="check-box">✓</div>
+                    <div class="check-text">Motors spinning freely</div>
+                </div>
+                <div class="checklist-item" onclick="toggleCheck(this)">
+                    <div class="check-box">✓</div>
+                    <div class="check-text">Controller connected</div>
+                </div>
+                <div class="checklist-item" onclick="toggleCheck(this)">
+                    <div class="check-box">✓</div>
+                    <div class="check-text">Flying area clear of obstacles</div>
+                </div>
+                <div class="checklist-item" onclick="toggleCheck(this)">
+                    <div class="check-box">✓</div>
+                    <div class="check-text">Weather conditions safe</div>
+                </div>
+                <div class="checklist-item" onclick="toggleCheck(this)">
+                    <div class="check-box">✓</div>
+                    <div class="check-text">No people in flight zone</div>
+                </div>
+                <div class="checklist-item" onclick="toggleCheck(this)">
+                    <div class="check-box">✓</div>
+                    <div class="check-text">Return-to-home point set</div>
+                </div>
+            </div>
+
+            <div class="checklist-progress">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="checkProgress"></div>
+                </div>
+                <span class="progress-text" id="checkProgressText">0/8 Complete</span>
+            </div>
+
+            <button class="btn btn-secondary full-width" onclick="resetChecklist()">🔄 Reset Checklist</button>
+        </main>
+
+        <!-- PAGE: About -->
+        <main class="page" id="pageAbout">
+            <div class="page-header">
+                <h2 class="page-title">ℹ️ ABOUT</h2>
+                <p class="page-subtitle">App information</p>
+            </div>
+
+            <div class="about-container">
+                <div class="about-logo">
+                    <img src="images/spark1-logo.png" alt="Spark 1 Logo"
+                        style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 30px rgba(0, 243, 255, 0.6), 0 0 60px rgba(255, 215, 0, 0.3); margin-bottom: 15px;">
+                    <div class="about-title">SPARK 1</div>
+                    <div class="about-version">Version 3.2</div>
+                </div>
+
+                <div class="about-section">
+                    <h3 class="about-heading">Developer</h3>
+                    <div class="developer-card">
+                        <div class="dev-avatar">R</div>
+                        <div class="dev-info">
+                            <div class="dev-name">Rayees Ahmad Raina</div>
+                            <div class="dev-role">Creator & Developer</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="about-section">
+                    <h3 class="about-heading">Features</h3>
+                    <ul class="feature-list">
+                        <li>6 Controller Interfaces</li>
+                        <li>Editable Drone Specs</li>
+                        <li>Flight Logging</li>
+                        <li>Auto-Reconnect</li>
+                        <li>Failsafe Protection</li>
+                    </ul>
+                </div>
+
+                <div class="about-section">
+                    <h3 class="about-heading">Credits</h3>
+                    <p class="credit-text">Built with ❤️ for the Spark 1 drone project</p>
+                    <p class="credit-text">© 2026 Rayees. All rights reserved.</p>
+                </div>
+            </div>
+        </main>
+
+        <!-- ==================== BOTTOM NAVIGATION ==================== -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" onclick="showPage('pageControl')">
+                <span class="nav-label">FLY</span>
+            </button>
+            <button class="nav-item" onclick="showPage('pageSpecs')">
+                <span class="nav-label">SPECS</span>
+            </button>
+            <button class="nav-item" onclick="showPage('pageLog')">
+                <span class="nav-label">LOG</span>
+            </button>
+            <button class="nav-item" onclick="showPage('pageAbout')">
+                <span class="nav-label">INFO</span>
+            </button>
+        </nav>
+
+        <!-- Transmitter Container (iframe) -->
+        <div class="transmitter-container" id="transmitterContainer" style="display: none;">
+            <button class="back-btn-small" onclick="goHome()">✕</button>
+            <div class="loading-overlay" id="loadingOverlay">
+                <div class="loading-spinner"></div>
+                <div class="loading-text">INITIALIZING CONTROLLER...</div>
+            </div>
+            <iframe id="transmitterFrame" class="transmitter-frame"></iframe>
+        </div>
+
+        <!-- Settings Modal -->
+        <div class="modal" id="settingsModal" style="display: none;">
+            <div class="modal-backdrop" onclick="closeSettings()"></div>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>⚙️ SETTINGS</h2>
+                    <button class="modal-close" onclick="closeSettings()">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="setting-group">
+                        <label class="setting-label">📡 Drone IP Address</label>
+                        <input type="text" class="setting-input" id="ipInput" value="192.168.4.1">
+                    </div>
+                    <div class="setting-group">
+                        <label class="setting-label">🎮 Default Controller</label>
+                        <select class="setting-select" id="defaultController">
+                            <option value="0">Ask every time</option>
+                            <option value="1">TWIN STICK</option>
+                            <option value="2">BUTTON PRO</option>
+                            <option value="3">KINETIC D-PAD</option>
+                            <option value="4">ELITE GRID</option>
+                            <option value="5">KINETIC STICK</option>
+                            <option value="6">KINETIC HYBRID</option>
+                            <option value="7">SLIDER PRO</option>
+                        </select>
+                    </div>
+                    <div class="setting-group row">
+                        <label class="setting-label">💡 Keep Screen Awake</label>
+                        <label class="toggle">
+                            <input type="checkbox" id="keepAwake" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="setting-group row">
+                        <label class="setting-label">📳 Vibration Feedback</label>
+                        <label class="toggle">
+                            <input type="checkbox" id="vibration" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" onclick="closeSettings()">Cancel</button>
+                    <button class="btn btn-primary" onclick="saveSettings()">💾 Save</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Flight Log Modal -->
+        <div class="modal" id="flightLogModal" style="display: none;">
+            <div class="modal-backdrop" onclick="closeFlightLogModal()"></div>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>➕ LOG FLIGHT</h2>
+                    <button class="modal-close" onclick="closeFlightLogModal()">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="setting-group">
+                        <label class="setting-label">⏱️ Flight Duration (minutes)</label>
+                        <input type="number" class="setting-input" id="flightDuration" value="5" min="1" max="60">
+                    </div>
+                    <div class="setting-group">
+                        <label class="setting-label">📝 Notes (optional)</label>
+                        <input type="text" class="setting-input" id="flightNotes" placeholder="Great flight!">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" onclick="closeFlightLogModal()">Cancel</button>
+                    <button class="btn btn-primary" onclick="confirmLogFlight()">✓ Log Flight</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+</body>
+
+</html>

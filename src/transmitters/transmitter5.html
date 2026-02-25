@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>KINETIC // LINK</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@500;700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/nipplejs@0.9.0/dist/nipplejs.min.js"></script>
+
+    <style>
+        :root {
+            --bg-deep: #050a10;
+            --bg-panel: rgba(16, 24, 35, 0.65);
+            --glass-border: rgba(100, 200, 255, 0.1);
+            --neon-blue: #00f3ff;
+            --neon-amber: #ffb800;
+            --neon-red: #ff003c;
+            --neon-green: #00ff9d;
+            --text-main: #e0faff;
+            --text-dim: #5c7a8a;
+            --font-tech: 'Share Tech Mono', monospace;
+            --font-headings: 'Rajdhani', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100dvh;
+            background-color: var(--bg-deep);
+            background-image:
+                radial-gradient(circle at 50% 50%, #0d1a2b 0%, var(--bg-deep) 70%),
+                linear-gradient(0deg, rgba(0, 243, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 243, 255, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 40px 40px, 40px 40px;
+            color: var(--text-main);
+            font-family: var(--font-tech);
+            overflow: hidden;
+            display: flex;
+        }
+
+        body::after {
+            content: " ";
+            display: block;
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%),
+                linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 2;
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+        }
+
+        .container {
+            display: grid;
+            grid-template-areas:
+                "aux aux aux"
+                "left dashboard right";
+            grid-template-columns: 1fr 280px 1fr;
+            grid-template-rows: 45px 1fr;
+            width: 100%;
+            height: 100%;
+            padding: 5px;
+            gap: 5px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .aux-panel {
+            grid-area: aux;
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 4px;
+            background: var(--bg-panel);
+            backdrop-filter: blur(5px);
+            border: 1px solid var(--glass-border);
+            padding: 2px;
+            border-radius: 4px;
+        }
+
+        .aux-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            color: var(--text-dim);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .aux-btn .led {
+            width: 12px;
+            height: 3px;
+            background: #333;
+            margin-top: 2px;
+            box-shadow: 0 0 5px #000;
+        }
+
+        .aux-btn.active {
+            border-color: var(--neon-amber);
+            color: var(--neon-amber);
+            background: rgba(255, 184, 0, 0.05);
+        }
+
+        .aux-btn.active .led {
+            background: var(--neon-amber);
+            box-shadow: 0 0 8px var(--neon-amber);
+        }
+
+        .panel {
+            background: var(--bg-panel);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 4px;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            clip-path: polygon(0 10px, 10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+        }
+
+        .cluster-label {
+            position: absolute;
+            top: -8px;
+            left: 10px;
+            background: var(--bg-deep);
+            padding: 1px 8px;
+            color: var(--neon-blue);
+            font-family: var(--font-headings);
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            border: 1px solid var(--glass-border);
+            text-transform: uppercase;
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
+            z-index: 5;
+        }
+
+        #left-cluster {
+            grid-area: left;
+            display: flex;
+            flex-direction: column;
+            padding: 15px 10px;
+            gap: 10px;
+        }
+
+        .throttle-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .throttle-value-display {
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--neon-blue);
+            font-family: 'Courier New', monospace;
+            text-shadow: 0 0 15px var(--neon-blue);
+            margin-bottom: 10px;
+        }
+
+        .throttle-slider {
+            flex: 1;
+            width: 60px;
+            -webkit-appearance: slider-vertical;
+            writing-mode: bt-lr;
+            background: linear-gradient(to top, rgba(255, 0, 60, 0.3), rgba(0, 255, 157, 0.3));
+            outline: none;
+            border-radius: 10px;
+            border: 2px solid var(--neon-blue);
+            cursor: pointer;
+        }
+
+        .throttle-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 70px;
+            height: 30px;
+            background: linear-gradient(135deg, var(--neon-blue), #0080ff);
+            border-radius: 5px;
+            cursor: pointer;
+            box-shadow: 0 0 15px var(--neon-blue);
+            border: 2px solid var(--neon-blue);
+        }
+
+        .yaw-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            padding-top: 10px;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .yaw-btn {
+            padding: 20px 10px;
+            background: linear-gradient(180deg, rgba(40, 50, 60, 0.8), rgba(20, 30, 40, 0.9));
+            border: 2px solid var(--neon-green);
+            border-radius: 4px;
+            color: var(--text-dim);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .yaw-btn:active {
+            background: rgba(0, 255, 157, 0.2);
+            color: var(--neon-green);
+            box-shadow: 0 0 20px var(--neon-green);
+        }
+
+        .yaw-value {
+            grid-column: 1 / -1;
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--neon-green);
+            font-family: 'Courier New', monospace;
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 4px;
+        }
+
+        #right-cluster {
+            grid-area: right;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+        }
+
+        .joystick-container {
+            width: 90%;
+            aspect-ratio: 1;
+            max-width: 300px;
+            max-height: 300px;
+            position: relative;
+        }
+
+        .joystick-base {
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, #1a2332 0%, #0f1729 100%);
+            border-radius: 50%;
+            box-shadow:
+                inset 0 2px 15px rgba(0, 0, 0, 0.7),
+                0 4px 25px rgba(0, 0, 0, 0.5);
+            border: 3px solid var(--neon-amber);
+            position: relative;
+        }
+
+        .joystick-crosshair {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .joystick-crosshair::before,
+        .joystick-crosshair::after {
+            content: '';
+            position: absolute;
+            background: rgba(255, 184, 0, 0.3);
+        }
+
+        .joystick-crosshair::before {
+            width: 2px;
+            height: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .joystick-crosshair::after {
+            height: 2px;
+            width: 100%;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .joystick-area {
+            position: absolute;
+            inset: 5%;
+            z-index: 10;
+        }
+
+        .dashboard {
+            grid-area: dashboard;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            justify-content: center;
+        }
+
+        .hud-display {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--text-dim);
+            position: relative;
+            justify-content: space-between;
+        }
+
+        .hud-display::before,
+        .hud-display::after {
+            content: '';
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border: 2px solid var(--neon-blue);
+        }
+
+        .hud-display::before {
+            top: -1px;
+            left: -1px;
+            border-right: 0;
+            border-bottom: 0;
+        }
+
+        .hud-display::after {
+            bottom: -1px;
+            right: -1px;
+            border-left: 0;
+            border-top: 0;
+        }
+
+        .battery-display {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px;
+            background: rgba(0, 255, 0, 0.1);
+            border: 2px solid var(--neon-green);
+            border-radius: 4px;
+            margin-bottom: 5px;
+        }
+
+        .battery-display.warning {
+            background: rgba(255, 184, 0, 0.1);
+            border-color: var(--neon-amber);
+            animation: warningPulse 2s infinite;
+        }
+
+        .battery-display.critical {
+            background: rgba(255, 0, 60, 0.1);
+            border-color: var(--neon-red);
+            animation: criticalPulse 0.5s infinite;
+        }
+
+        @keyframes warningPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 10px rgba(255, 184, 0, 0.3);
+            }
+
+            50% {
+                box-shadow: 0 0 25px rgba(255, 184, 0, 0.8);
+            }
+        }
+
+        @keyframes criticalPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 20px rgba(255, 0, 60, 0.5);
+            }
+
+            50% {
+                box-shadow: 0 0 40px rgba(255, 0, 60, 1);
+            }
+        }
+
+        .battery-icon {
+            font-size: 1.5rem;
+        }
+
+        .battery-info {
+            flex: 1;
+            margin-left: 10px;
+        }
+
+        .battery-voltage {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--neon-green);
+            font-family: 'Courier New', monospace;
+        }
+
+        .battery-percent {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+        }
+
+        .battery-status {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: var(--neon-green);
+        }
+
+        .battery-display.warning .battery-voltage,
+        .battery-display.warning .battery-status {
+            color: var(--neon-amber);
+        }
+
+        .battery-display.critical .battery-voltage,
+        .battery-display.critical .battery-status {
+            color: var(--neon-red);
+        }
+
+        .data-group {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .data-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 3px 0;
+            font-size: 0.9rem;
+        }
+
+        .data-label {
+            color: var(--text-dim);
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+        }
+
+        .data-value {
+            color: var(--neon-blue);
+            font-weight: bold;
+            text-shadow: 0 0 5px rgba(0, 243, 255, 0.5);
+            font-family: 'Courier New', monospace;
+        }
+
+        .status-header {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-top: 1px solid var(--glass-border);
+            font-size: 0.7rem;
+            color: var(--text-dim);
+        }
+
+        .connection-dot {
+            width: 6px;
+            height: 6px;
+            background: #333;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+            box-shadow: 0 0 0 2px #222;
+        }
+
+        .connected .connection-dot {
+            background: var(--neon-green);
+            box-shadow: 0 0 8px var(--neon-green);
+        }
+
+        .arm-container {
+            height: 50px;
+            margin: 8px 0;
+        }
+
+        #arm-btn {
+            width: 100%;
+            height: 100%;
+            background: rgba(60, 20, 20, 0.4);
+            border: 1px solid var(--neon-red);
+            color: var(--neon-red);
+            font-family: var(--font-headings);
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            background-image: repeating-linear-gradient(45deg,
+                    transparent,
+                    transparent 10px,
+                    rgba(255, 0, 60, 0.1) 10px,
+                    rgba(255, 0, 60, 0.1) 20px);
+            transition: all 0.3s;
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+            cursor: pointer;
+        }
+
+        #arm-btn.armed {
+            background: rgba(0, 60, 30, 0.6);
+            border-color: var(--neon-green);
+            color: var(--neon-green);
+            box-shadow: 0 0 30px var(--neon-green);
+            text-shadow: 0 0 10px var(--neon-green);
+            background-image: none;
+            animation: pulse-armed 2s infinite;
+        }
+
+        @keyframes pulse-armed {
+
+            0%,
+            100% {
+                box-shadow: 0 0 20px rgba(0, 255, 157, 0.5);
+            }
+
+            50% {
+                box-shadow: 0 0 40px rgba(0, 255, 157, 0.8);
+            }
+        }
+
+        #orientation-warning {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 9999;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: var(--neon-red);
+        }
+
+        @media (orientation: portrait) {
+            #orientation-warning {
+                display: flex;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="orientation-warning">
+        <h1 style="font-size: 4rem; margin:0">⚠</h1>
+        <h2>SYSTEM LOCKED</h2>
+        <p>ROTATE DEVICE TO INITIATE</p>
+    </div>
+
+    <div class="container">
+        <div class="aux-panel">
+            <div class="aux-btn" data-ch="0">AUX 1<div class="led"></div>
+            </div>
+            <div class="aux-btn" data-ch="1">AUX 2<div class="led"></div>
+            </div>
+            <div class="aux-btn" data-ch="2">AUX 3<div class="led"></div>
+            </div>
+            <div class="aux-btn" data-ch="3">AUX 4<div class="led"></div>
+            </div>
+            <div class="aux-btn" data-ch="4">AUX 5<div class="led"></div>
+            </div>
+            <div class="aux-btn" data-ch="5">AUX 6<div class="led"></div>
+            </div>
+            <div class="aux-btn" data-ch="6">AUX 7<div class="led"></div>
+            </div>
+            <div class="aux-btn" data-ch="7">AUX 8<div class="led"></div>
+            </div>
+        </div>
+
+        <div id="left-cluster" class="panel">
+            <div class="cluster-label">THR / YAW</div>
+            <div class="throttle-section">
+                <div class="throttle-value-display" id="throttle-display">1500</div>
+                <input type="range" class="throttle-slider" id="throttleSlider" min="1000" max="2000" value="1500"
+                    orient="vertical">
+            </div>
+            <div class="yaw-section">
+                <div class="yaw-value" id="yaw-display">1500</div>
+                <div class="yaw-btn" id="yaw-left">◀</div>
+                <div class="yaw-btn" id="yaw-right">▶</div>
+            </div>
+        </div>
+
+        <div class="dashboard">
+            <div class="panel hud-display">
+                <div class="battery-display" id="batteryDisplay">
+                    <div class="battery-icon">🔋</div>
+                    <div class="battery-info">
+                        <div class="battery-voltage" id="batteryVoltage">--.-V</div>
+                        <div class="battery-percent" id="batteryPercent">---</div>
+                        <div class="battery-status" id="batteryStatus">CHECKING...</div>
+                    </div>
+                </div>
+
+                <div class="data-group">
+                    <div class="data-row">
+                        <span class="data-label">THROTTLE</span>
+                        <span id="val-thr" class="data-value">1000</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">YAW</span>
+                        <span id="val-yaw" class="data-value">1500</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">PITCH</span>
+                        <span id="val-pit" class="data-value">1500</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">ROLL</span>
+                        <span id="val-rol" class="data-value">1500</span>
+                    </div>
+                </div>
+
+                <div class="arm-container">
+                    <button id="arm-btn">DISARMED</button>
+                </div>
+
+                <div class="status-header">
+                    <span id="conn-status" class="disconnected">
+                        <span class="connection-dot"></span>
+                        <span id="status-text">DISCONNECTED</span>
+                    </span>
+                    <span id="data-rate">20 Hz</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="right-cluster" class="panel">
+            <div class="cluster-label">PITCH / ROLL</div>
+            <div class="joystick-container">
+                <div class="joystick-base">
+                    <div class="joystick-crosshair"></div>
+                    <div class="joystick-area" id="joystickArea"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let channels = {
+            thr: 1500,
+            yaw: 1500,
+            pit: 1500,
+            rol: 1500,
+            aux: [1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000]
+        };
+
+        let isArmed = false;
+        let ws = null;
+        let yawInterval = null;
+        let sendInterval = null;
+
+        const els = {
+            thr: document.getElementById('val-thr'),
+            yaw: document.getElementById('val-yaw'),
+            pit: document.getElementById('val-pit'),
+            rol: document.getElementById('val-rol'),
+            statusText: document.getElementById('status-text'),
+            statusDot: document.getElementById('conn-status'),
+            armBtn: document.getElementById('arm-btn'),
+            throttleSlider: document.getElementById('throttleSlider'),
+            throttleDisplay: document.getElementById('throttle-display'),
+            yawDisplay: document.getElementById('yaw-display'),
+            batteryDisplay: document.getElementById('batteryDisplay'),
+            batteryVoltage: document.getElementById('batteryVoltage'),
+            batteryPercent: document.getElementById('batteryPercent'),
+            batteryStatus: document.getElementById('batteryStatus')
+        };
+
+        function connectWS() {
+            try {
+                ws = new WebSocket('ws://192.168.4.1/ws');
+
+                ws.onopen = () => {
+                    els.statusDot.classList.add('connected');
+                    els.statusDot.classList.remove('disconnected');
+                    els.statusText.textContent = 'CONNECTED';
+                    // start sending control data at ~20Hz
+                    if (sendInterval) clearInterval(sendInterval);
+                    sendInterval = setInterval(sendData, 50);
+
+                    // Reset battery display to default state on connect
+                    els.batteryDisplay.classList.remove('warning', 'critical');
+                    els.batteryStatus.textContent = 'CHECKING...';
+                    els.batteryVoltage.textContent = '--.-V';
+                    els.batteryPercent.textContent = '---';
+                };
+
+                ws.onmessage = (event) => {
+                    try {
+                        const data = JSON.parse(event.data);
+                        // update battery telemetry if present
+                        if (data.voltage !== undefined || data.percentage !== undefined) {
+                            updateBatteryDisplay(data);
+                        }
+                        // if remote channels are provided, follow them in the UI
+                        if (data.channels && typeof data.channels === 'object') {
+                            const c = data.channels;
+                            if (c.throttle !== undefined) channels.thr = c.throttle;
+                            if (c.yaw !== undefined) channels.yaw = c.yaw;
+                            if (c.pitch !== undefined) channels.pit = c.pitch;
+                            if (c.roll !== undefined) channels.rol = c.roll;
+                            if (Array.isArray(c.aux)) channels.aux = c.aux.slice(0, 8);
+                            updateUI();
+                        }
+                    } catch (e) { }
+                };
+
+                ws.onclose = () => {
+                    els.statusDot.classList.remove('connected');
+                    els.statusDot.classList.add('disconnected');
+                    els.statusText.textContent = 'DISCONNECTED';
+                    if (sendInterval) { clearInterval(sendInterval); sendInterval = null; }
+                    setTimeout(connectWS, 2000);
+                };
+
+                ws.onerror = () => {
+                    els.statusDot.classList.remove('connected');
+                    els.statusDot.classList.add('disconnected');
+                    els.statusText.textContent = 'DISCONNECTED';
+                    if (sendInterval) { clearInterval(sendInterval); sendInterval = null; }
+                };
+            } catch (e) {
+                setTimeout(connectWS, 2000);
+            }
+        }
+
+        function updateBatteryDisplay(data) {
+            els.batteryVoltage.textContent = data.voltage.toFixed(1) + 'V';
+            els.batteryPercent.textContent = Math.round(data.percentage) + '%';
+
+            els.batteryDisplay.classList.remove('warning', 'critical');
+
+            if (data.critical) {
+                els.batteryDisplay.classList.add('critical');
+                els.batteryStatus.textContent = '🚨 CRITICAL!';
+            } else if (data.lowBattery) {
+                els.batteryDisplay.classList.add('warning');
+                els.batteryStatus.textContent = '⚠️ LOW BATTERY';
+            } else {
+                els.batteryStatus.textContent = '✓ GOOD';
+            }
+        }
+
+        // Helper function to calculate vibration intensity based on distance from center
+        function calculateVibrationIntensity(value, min, max, center) {
+            const range = max - min;
+            const distanceFromCenter = Math.abs(value - center);
+            const normalizedDistance = distanceFromCenter / (range / 2);
+            // Map to 5-50ms vibration duration for smooth feedback
+            return Math.floor(5 + (normalizedDistance * 45));
+        }
+
+        els.throttleSlider.addEventListener('input', () => {
+            if (!isArmed) {
+                els.throttleSlider.value = 1500;
+                return;
+            }
+            channels.thr = parseInt(els.throttleSlider.value);
+
+            // Progressive vibration based on throttle position
+            const vibIntensity = calculateVibrationIntensity(channels.thr, 1000, 2000, 1500);
+            if (window.navigator.vibrate) {
+                window.navigator.vibrate(vibIntensity);
+            }
+
+            updateUI();
+        });
+
+        // Auto-center throttle on release, unless at minimum (landing)
+        els.throttleSlider.addEventListener('touchend', () => {
+            if (channels.thr < 1100) {
+                // Stick held low - LANDING MODE - Keep at idle
+                channels.thr = 1000;
+                els.throttleSlider.value = 1000;
+            } else {
+                // Stick in middle/high - Auto-center to hover
+                channels.thr = 1500;
+                els.throttleSlider.value = 1500;
+            }
+            updateUI();
+        });
+
+        els.throttleSlider.addEventListener('mouseup', () => {
+            if (channels.thr < 1100) {
+                channels.thr = 1000;
+                els.throttleSlider.value = 1000;
+            } else {
+                channels.thr = 1500;
+                els.throttleSlider.value = 1500;
+            }
+            updateUI();
+        });
+
+        document.getElementById('yaw-left').addEventListener('mousedown', () => adjustYaw(-10));
+        document.getElementById('yaw-left').addEventListener('touchstart', () => adjustYaw(-10));
+        document.getElementById('yaw-left').addEventListener('mouseup', stopYaw);
+        document.getElementById('yaw-left').addEventListener('touchend', stopYaw);
+
+        document.getElementById('yaw-right').addEventListener('mousedown', () => adjustYaw(10));
+        document.getElementById('yaw-right').addEventListener('touchstart', () => adjustYaw(10));
+        document.getElementById('yaw-right').addEventListener('mouseup', stopYaw);
+        document.getElementById('yaw-right').addEventListener('touchend', stopYaw);
+
+        function adjustYaw(amount) {
+            yawInterval = setInterval(() => {
+                channels.yaw = Math.max(1000, Math.min(2000, channels.yaw + amount));
+                updateUI();
+            }, 50);
+        }
+
+        function stopYaw() {
+            if (yawInterval) {
+                clearInterval(yawInterval);
+                yawInterval = null;
+            }
+            channels.yaw = 1500;
+            updateUI();
+        }
+
+        const joystick = nipplejs.create({
+            zone: document.getElementById('joystickArea'),
+            mode: 'static',
+            position: { left: '50%', top: '50%' },
+            size: 140,
+            color: '#ffb800',
+            restOpacity: 0.8
+        });
+
+        joystick.on('move', (evt, data) => {
+            if (data.distance) {
+                const distance = Math.min(data.distance / 70, 1);
+                const angle = data.angle.radian;
+
+                const x = Math.cos(angle) * distance;
+                const y = Math.sin(angle) * distance;
+
+                channels.rol = Math.round(1500 + (x * 500));
+                channels.pit = Math.round(1500 + (y * 500));
+
+                channels.rol = Math.max(1000, Math.min(2000, channels.rol));
+                channels.pit = Math.max(1000, Math.min(2000, channels.pit));
+
+                // Progressive vibration based on joystick distance
+                const vibIntensity = Math.floor(5 + (distance * 45));
+                if (window.navigator.vibrate) {
+                    window.navigator.vibrate(vibIntensity);
+                }
+
+                updateUI();
+            }
+        });
+
+        joystick.on('end', () => {
+            channels.rol = 1500;
+            channels.pit = 1500;
+            updateUI();
+        });
+
+        document.querySelectorAll('.aux-btn').forEach((btn, idx) => {
+            btn.addEventListener('click', () => {
+                const current = channels.aux[idx];
+                const newVal = current > 1500 ? 1000 : 2000;
+                channels.aux[idx] = newVal;
+
+                if (newVal > 1500) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+        });
+
+        els.armBtn.addEventListener('click', () => {
+            isArmed = !isArmed;
+            if (isArmed) {
+                els.armBtn.textContent = "SYSTEM ARMED";
+                els.armBtn.classList.add('armed');
+                channels.thr = 1000; // Force to idle
+                if (window.navigator.vibrate) window.navigator.vibrate([50, 50, 50]);
+            } else {
+                els.armBtn.textContent = "DISARMED";
+                els.armBtn.classList.remove('armed');
+                channels.thr = 1500;
+                els.throttleSlider.value = 1500;
+                channels.rol = 1500;
+                channels.pit = 1500;
+                channels.yaw = 1500;
+                if (window.navigator.vibrate) window.navigator.vibrate(50);
+            }
+        });
+
+        function updateUI() {
+            els.thr.textContent = Math.round(channels.thr).toString().padStart(4, '0');
+            els.yaw.textContent = Math.round(channels.yaw).toString().padStart(4, '0');
+            els.pit.textContent = Math.round(channels.pit).toString().padStart(4, '0');
+            els.rol.textContent = Math.round(channels.rol).toString().padStart(4, '0');
+            els.throttleDisplay.textContent = Math.round(channels.thr);
+            els.yawDisplay.textContent = Math.round(channels.yaw);
+        }
+
+        function sendData() {
+            if (!ws || ws.readyState !== 1) return;
+
+            // FIXED: Flat JSON structure matching ESP32 protocol
+            // ESP32 expects: throttle, yaw, roll, pitch, aux1, arm (not nested)
+            const payload = {
+                throttle: Math.round(channels.thr),
+                yaw: Math.round(channels.yaw),
+                pitch: Math.round(channels.pit),
+                roll: Math.round(channels.rol),
+                aux1: channels.aux[0],
+                arm: isArmed ? 2000 : 1000,  // ARM state on CH6
+                aux3: channels.aux[2],
+                aux4: channels.aux[3],
+                aux5: channels.aux[4],
+                aux6: channels.aux[5],
+                aux7: channels.aux[6],
+                aux8: channels.aux[7]
+            };
+
+            try { ws.send(JSON.stringify(payload)); } catch (e) { }
+        }
+
+        // start websocket connection when script loads
+        connectWS();
+
+        // ensure websocket is closed on page unload
+        window.addEventListener('beforeunload', () => {
+            if (sendInterval) clearInterval(sendInterval);
+            if (ws && ws.readyState === 1) ws.close();
+        });
+    </script>
+</body>
+
+</html>

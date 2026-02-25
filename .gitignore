@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Android build artifacts (keeping only the final APK)
+android/app/build/
+android/.gradle/
+android/.idea/
+android/app/.cxx/
+android/local.properties
+
+# Old/intermediate APK files
+Spark1*.apk
+Spark1-*.apk
+
+# Allow the final release APK
+!release/Spark1-Controller.apk
+
+# Build logs
+build_log.txt
+BUILD_APK.bat
+
+# OS files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# IDE
+.vscode/
+.idea/
+
+# Padding files (large filler files)
+src/assets/padding_*.js

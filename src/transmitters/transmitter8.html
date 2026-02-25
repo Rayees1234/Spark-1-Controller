@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>FPV // CAM SLIDER PRO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@500;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-deep: #050a10;
+            --bg-panel: rgba(16, 24, 35, 0.65);
+            --glass-border: rgba(100, 200, 255, 0.1);
+            --neon-blue: #00f3ff;
+            --neon-amber: #ffb800;
+            --neon-red: #ff003c;
+            --neon-green: #00ff9d;
+            --text-main: #e0faff;
+            --text-dim: #5c7a8a;
+            --font-tech: 'Share Tech Mono', monospace;
+            --font-headings: 'Rajdhani', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100dvh;
+            background-color: var(--bg-deep);
+            background-image:
+                radial-gradient(circle at 50% 50%, #0d1a2b 0%, var(--bg-deep) 70%),
+                linear-gradient(0deg, rgba(0, 243, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 243, 255, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 40px 40px, 40px 40px;
+            color: var(--text-main);
+            font-family: var(--font-tech);
+            overflow: hidden;
+            display: flex;
+        }
+
+        body::after {
+            content: " ";
+            display: block;
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%),
+                linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 2;
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+        }
+
+        .container {
+            display: grid;
+            grid-template-areas:
+                "aux aux aux"
+                "video video video"
+                "left dashboard right";
+            grid-template-columns: 1fr 35vw 1fr;
+            grid-template-rows: 7vh 25vh 1fr;
+            /* Reduced top/mid rows to give more space for controls */
+            width: 100vw;
+            height: 100vh;
+            /* Fallback */
+            height: 100dvh;
+            /* Dynamic viewport height */
+            padding: 0.5vh 0.5vw;
+            gap: 0.5vh;
+            position: relative;
+            z-index: 10;
+            overflow: hidden;
+            /* Prevent scrolling */
+        }
+
+        .aux-panel {
+            grid-area: aux;
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 0.4vh;
+            background: var(--bg-panel);
+            backdrop-filter: blur(5px);
+            border: 1px solid var(--glass-border);
+            padding: 0.2vh;
+            border-radius: 4px;
+        }
+
+        .aux-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            color: var(--text-dim);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .aux-btn .led {
+            width: 12px;
+            height: 3px;
+            background: #333;
+            margin-top: 2px;
+            box-shadow: 0 0 5px #000;
+        }
+
+        .aux-btn.active {
+            border-color: var(--neon-amber);
+            color: var(--neon-amber);
+            background: rgba(255, 184, 0, 0.05);
+        }
+
+        .aux-btn.active .led {
+            background: var(--neon-amber);
+            box-shadow: 0 0 8px var(--neon-amber);
+        }
+
+        .panel {
+            background: var(--bg-panel);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 4px;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            clip-path: polygon(0 10px, 10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+        }
+
+        .cluster-label {
+            position: absolute;
+            top: -0.5vh;
+            left: 1vw;
+            background: var(--bg-deep);
+            padding: 0 1vw;
+            color: var(--neon-blue);
+            font-family: var(--font-headings);
+            font-size: 1.5vh;
+            letter-spacing: 2px;
+            border: 1px solid var(--glass-border);
+            text-transform: uppercase;
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
+            z-index: 5;
+        }
+
+        #left-cluster {
+            grid-area: left;
+            display: flex;
+            flex-direction: column;
+            padding: 2vh 1vw 1vh 1vw;
+            gap: 1vh;
+        }
+
+        .throttle-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1vh;
+            min-height: 0;
+            /* Important for flex overflow */
+        }
+
+        .throttle-value-display {
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--neon-blue);
+            font-family: 'Courier New', monospace;
+            text-shadow: 0 0 15px var(--neon-blue);
+            margin-bottom: 10px;
+        }
+
+        .throttle-slider {
+            flex: 1;
+            width: 60px;
+            -webkit-appearance: slider-vertical;
+            appearance: slider-vertical;
+            writing-mode: bt-lr;
+            background: linear-gradient(to top, rgba(255, 0, 60, 0.3), rgba(0, 255, 157, 0.3));
+            outline: none;
+            border-radius: 10px;
+            border: 2px solid var(--neon-blue);
+            cursor: pointer;
+        }
+
+        .throttle-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 70px;
+            height: 30px;
+            background: linear-gradient(135deg, var(--neon-blue), #0080ff);
+            border-radius: 5px;
+            cursor: pointer;
+            box-shadow: 0 0 15px var(--neon-blue);
+            border: 2px solid var(--neon-blue);
+        }
+
+        .yaw-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            padding-top: 10px;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .yaw-btn {
+            padding: 20px 10px;
+            background: linear-gradient(180deg, rgba(40, 50, 60, 0.8), rgba(20, 30, 40, 0.9));
+            border: 2px solid var(--neon-green);
+            border-radius: 4px;
+            color: var(--text-dim);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .yaw-btn:active {
+            background: rgba(0, 255, 157, 0.2);
+            color: var(--neon-green);
+            box-shadow: 0 0 20px var(--neon-green);
+        }
+
+        .yaw-value {
+            grid-column: 1 / -1;
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--neon-green);
+            font-family: 'Courier New', monospace;
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 4px;
+        }
+
+        /* RIGHT CLUSTER - Dual Sliders for Pitch/Roll */
+        #right-cluster {
+            grid-area: right;
+            display: flex;
+            flex-direction: column;
+            padding: 15px 10px;
+            gap: 10px;
+        }
+
+        .slider-control-section {
+            flex: 1;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-around;
+            gap: 15px;
+        }
+
+        .slider-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .slider-label {
+            font-size: 0.8rem;
+            color: var(--neon-amber);
+            letter-spacing: 2px;
+            font-family: var(--font-headings);
+        }
+
+        .slider-value-display {
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--neon-amber);
+            font-family: 'Courier New', monospace;
+            text-shadow: 0 0 10px var(--neon-amber);
+        }
+
+        .control-slider {
+            flex: 1;
+            width: 60px;
+            -webkit-appearance: slider-vertical;
+            appearance: slider-vertical;
+            writing-mode: bt-lr;
+            background: linear-gradient(to top, rgba(255, 184, 0, 0.2), rgba(255, 184, 0, 0.4), rgba(255, 184, 0, 0.2));
+            outline: none;
+            border-radius: 10px;
+            border: 2px solid var(--neon-amber);
+            cursor: pointer;
+        }
+
+        .control-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 60px;
+            height: 25px;
+            background: linear-gradient(135deg, var(--neon-amber), #ff8800);
+            border-radius: 5px;
+            cursor: pointer;
+            box-shadow: 0 0 15px var(--neon-amber);
+            border: 2px solid var(--neon-amber);
+        }
+
+        .dashboard {
+            grid-area: dashboard;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            justify-content: center;
+        }
+
+        .hud-display {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5vh;
+            padding: 0.5vh;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--text-dim);
+            position: relative;
+            justify-content: space-evenly;
+            /* Better spacing distribution */
+            min-height: 0;
+            /* Important for flex */
+        }
+
+        .hud-display::before,
+        .hud-display::after {
+            content: '';
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border: 2px solid var(--neon-blue);
+        }
+
+        .hud-display::before {
+            top: -1px;
+            left: -1px;
+            border-right: 0;
+            border-bottom: 0;
+        }
+
+        .hud-display::after {
+            bottom: -1px;
+            right: -1px;
+            border-left: 0;
+            border-top: 0;
+        }
+
+        .battery-display {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.5vh 8px;
+            background: rgba(0, 255, 0, 0.1);
+            border: 2px solid var(--neon-green);
+            border-radius: 4px;
+            margin-bottom: 0px;
+            flex-shrink: 0;
+        }
+
+        .battery-display.warning {
+            background: rgba(255, 184, 0, 0.1);
+            border-color: var(--neon-amber);
+            animation: warningPulse 2s infinite;
+        }
+
+        .battery-display.critical {
+            background: rgba(255, 0, 60, 0.1);
+            border-color: var(--neon-red);
+            animation: criticalPulse 0.5s infinite;
+        }
+
+        @keyframes warningPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 10px rgba(255, 184, 0, 0.3);
+            }
+
+            50% {
+                box-shadow: 0 0 25px rgba(255, 184, 0, 0.8);
+            }
+        }
+
+        @keyframes criticalPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 20px rgba(255, 0, 60, 0.5);
+            }
+
+            50% {
+                box-shadow: 0 0 40px rgba(255, 0, 60, 1);
+            }
+        }
+
+        .battery-icon {
+            font-size: 1.5rem;
+        }
+
+        .battery-info {
+            flex: 1;
+            margin-left: 10px;
+        }
+
+        .battery-voltage {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--neon-green);
+            font-family: 'Courier New', monospace;
+        }
+
+        .battery-percent {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+        }
+
+        .battery-status {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: var(--neon-green);
+        }
+
+        .battery-display.warning .battery-voltage,
+        .battery-display.warning .battery-status {
+            color: var(--neon-amber);
+        }
+
+        .battery-display.critical .battery-voltage,
+        .battery-display.critical .battery-status {
+            color: var(--neon-red);
+        }
+
+        .data-group {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .data-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 3px 0;
+            font-size: 0.9rem;
+        }
+
+        .data-label {
+            color: var(--text-dim);
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+        }
+
+        .data-value {
+            color: var(--neon-blue);
+            font-weight: bold;
+            text-shadow: 0 0 5px rgba(0, 243, 255, 0.5);
+            font-family: 'Courier New', monospace;
+        }
+
+        .status-header {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-top: 1px solid var(--glass-border);
+            font-size: 0.7rem;
+            color: var(--text-dim);
+        }
+
+        .connection-dot {
+            width: 6px;
+            height: 6px;
+            background: #333;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+            box-shadow: 0 0 0 2px #222;
+        }
+
+        .connected .connection-dot {
+            background: var(--neon-green);
+            box-shadow: 0 0 8px var(--neon-green);
+        }
+
+        .arm-container {
+            height: 8vh;
+            /* Use VH instead of pixels */
+            min-height: 35px;
+            max-height: 50px;
+            margin: 0.5vh 0;
+            flex-shrink: 0;
+            /* Prevent crushing */
+        }
+
+        #arm-btn {
+            width: 100%;
+            height: 100%;
+            background: rgba(60, 20, 20, 0.4);
+            border: 1px solid var(--neon-red);
+            color: var(--neon-red);
+            font-family: var(--font-headings);
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            background-image: repeating-linear-gradient(45deg,
+                    transparent, transparent 10px,
+                    rgba(255, 0, 60, 0.1) 10px, rgba(255, 0, 60, 0.1) 20px);
+            transition: all 0.3s;
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+            cursor: pointer;
+        }
+
+        #arm-btn.armed {
+            background: rgba(0, 60, 30, 0.6);
+            border-color: var(--neon-green);
+            color: var(--neon-green);
+            box-shadow: 0 0 30px var(--neon-green);
+            text-shadow: 0 0 10px var(--neon-green);
+            background-image: none;
+            animation: pulse-armed 2s infinite;
+        }
+
+        @keyframes pulse-armed {
+
+            0%,
+            100% {
+                box-shadow: 0 0 20px rgba(0, 255, 157, 0.5);
+            }
+
+            50% {
+                box-shadow: 0 0 40px rgba(0, 255, 157, 0.8);
+            }
+        }
+
+        #orientation-warning {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 9999;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: var(--neon-red);
+        }
+
+        /* VIDEO FEED STYLES */
+        .video-feed-container {
+            grid-area: video;
+            position: relative;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid var(--neon-blue);
+            border-radius: 4px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .video-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 8px;
+            background: rgba(0, 0, 0, 0.6);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .video-label {
+            font-size: 0.7rem;
+            color: var(--neon-blue);
+            font-family: var(--font-headings);
+            letter-spacing: 2px;
+        }
+
+        .stream-status {
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 0.6rem;
+            font-family: var(--font-headings);
+            font-weight: 700;
+        }
+
+        .stream-status.connected {
+            background: rgba(0, 255, 157, 0.2);
+            color: var(--neon-green);
+            box-shadow: 0 0 10px rgba(0, 255, 157, 0.3);
+        }
+
+        .stream-status.disconnected {
+            background: rgba(255, 0, 60, 0.2);
+            color: var(--neon-red);
+        }
+
+        .video-content {
+            flex: 1;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .video-stream {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .video-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .overlay-text {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            font-family: var(--font-headings);
+            letter-spacing: 2px;
+        }
+
+        .video-overlay.hidden {
+            display: none;
+        }
+
+        .loading-spinner {
+            width: 30px;
+            height: 30px;
+            border: 3px solid rgba(0, 243, 255, 0.2);
+            border-top-color: var(--neon-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* RESPONSIVE ADJUSTMENTS FOR DIFFERENT SCREEN SIZES - LAYOUT FIX */
+        @media (max-width: 800px) {
+            .container {
+                grid-template-columns: 1fr 40vw 1fr;
+                grid-template-rows: 7vh 25vh 1fr;
+                padding: 0.5vh;
+                gap: 0.5vh;
+            }
+
+            .video-feed-container {
+                min-height: 15vh;
+                max-height: 25vh;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .container {
+                grid-template-columns: 1fr 45vw 1fr;
+                grid-template-rows: 8vh 22vh 1fr;
+                gap: 0.2vh;
+            }
+
+            .aux-btn {
+                font-size: 2.5vw;
+            }
+
+            .throttle-slider,
+            .control-slider {
+                width: 14vw;
+            }
+
+            .video-header {
+                padding: 0.5vh 1vw;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                grid-template-columns: 1fr 50vw 1fr;
+                grid-template-rows: 8vh 24vh 1fr;
+            }
+
+            .throttle-value-display,
+            .slider-value-display {
+                font-size: 6vh;
+                margin-bottom: 0px;
+            }
+
+            .yaw-value {
+                font-size: 4vh;
+            }
+
+            .yaw-btn {
+                padding: 1vh;
+                font-size: 3vh;
+            }
+        }
+
+        @media (orientation: portrait) {
+            #orientation-warning {
+                display: flex;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="orientation-warning">
+        <h1 style="font-size: 4rem; margin:0">⚠</h1>
+        <h2>SYSTEM LOCKED</h2>
+        <p>ROTATE DEVICE TO INITIATE</p>
+    </div>
+
+    <div class="container">
+        <div class="aux-panel">
+            <div class="aux-btn" data-ch="0">AUX 1<div class="led"></div>
+            </div>
+            <div class="aux-btn" data-ch="1">AUX 2<div class="led"></div>
+            </div>
+            <div class="aux-btn" data-ch="2">AUX 3<div class="led"></div>
+            </div>
+            <div class="aux-btn" data-ch="3">AUX 4<div class="led"></div>
+            </div>
+            <div class="aux-btn" data-ch="4">AUX 5<div class="led"></div>
+            </div>
+            <div class="aux-btn" data-ch="5">AUX 6<div class="led"></div>
+            </div>
+            <div class="aux-btn" data-ch="6">AUX 7<div class="led"></div>
+            </div>
+            <div class="aux-btn" data-ch="7">AUX 8<div class="led"></div>
+            </div>
+        </div>
+
+        <!-- VIDEO FEED SECTION -->
+        <div class="video-feed-container">
+            <div class="video-header">
+                <span class="video-label">🎥 LIVE CAMERA FEED</span>
+                <span class="stream-status disconnected" id="streamStatus">DISCONNECTED</span>
+            </div>
+            <div class="video-content">
+                <img id="videoStream" class="video-stream" alt="Camera Feed">
+                <div class="video-overlay" id="videoOverlay">
+                    <div class="loading-spinner"></div>
+                    <div class="overlay-text">CONNECTING TO ESP32-CAM...</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="left-cluster" class="panel">
+            <div class="cluster-label">THR / YAW</div>
+            <div class="throttle-section">
+                <div class="throttle-value-display" id="throttle-display">1500</div>
+                <input type="range" class="throttle-slider" id="throttleSlider" min="1000" max="2000" value="1500"
+                    orient="vertical">
+            </div>
+            <div class="yaw-section">
+                <div class="yaw-value" id="yaw-display">1500</div>
+                <div class="yaw-btn" id="yaw-left">◀</div>
+                <div class="yaw-btn" id="yaw-right">▶</div>
+            </div>
+        </div>
+
+        <div class="dashboard">
+            <div class="panel hud-display">
+                <div class="battery-display" id="batteryDisplay">
+                    <div class="battery-icon">🔋</div>
+                    <div class="battery-info">
+                        <div class="battery-voltage" id="batteryVoltage">--.-V</div>
+                        <div class="battery-percent" id="batteryPercent">---</div>
+                        <div class="battery-status" id="batteryStatus">CHECKING...</div>
+                    </div>
+                </div>
+
+                <div class="data-group">
+                    <div class="data-row">
+                        <span class="data-label">THROTTLE</span>
+                        <span id="val-thr" class="data-value">1000</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">YAW</span>
+                        <span id="val-yaw" class="data-value">1500</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">PITCH</span>
+                        <span id="val-pit" class="data-value">1500</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">ROLL</span>
+                        <span id="val-rol" class="data-value">1500</span>
+                    </div>
+                </div>
+
+                <div class="arm-container">
+                    <button id="arm-btn">DISARMED</button>
+                </div>
+
+                <div class="status-header">
+                    <span id="conn-status" class="disconnected">
+                        <span class="connection-dot"></span>
+                        <span id="status-text">DISCONNECTED</span>
+                    </span>
+                    <span id="data-rate">20 Hz</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT CLUSTER - Sliders for Pitch/Roll -->
+        <div id="right-cluster" class="panel">
+            <div class="cluster-label">PITCH / ROLL</div>
+            <div class="slider-control-section">
+                <div class="slider-group">
+                    <div class="slider-label">PITCH</div>
+                    <div class="slider-value-display" id="pitch-display">1500</div>
+                    <input type="range" class="control-slider" id="pitchSlider" min="1000" max="2000" value="1500"
+                        orient="vertical">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label">ROLL</div>
+                    <div class="slider-value-display" id="roll-display">1500</div>
+                    <input type="range" class="control-slider" id="rollSlider" min="1000" max="2000" value="1500"
+                        orient="vertical">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // CONFIG
+        const MAX_VAL = 2000;
+        const MIN_VAL = 1000;
+        const MID_VAL = 1500;
+        const YAW_RATE = 5;
+
+        // STATE
+        let channels = {
+            thr: 1500,
+            yaw: 1500,
+            pit: 1500,
+            rol: 1500,
+            aux: [1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000]
+        };
+
+        let activeInputs = {
+            yawLeft: false,
+            yawRight: false
+        };
+
+        let isArmed = false;
+        let ws = null;
+        let sendInterval = null;
+
+        const els = {
+            thr: document.getElementById('val-thr'),
+            yaw: document.getElementById('val-yaw'),
+            pit: document.getElementById('val-pit'),
+            rol: document.getElementById('val-rol'),
+            statusText: document.getElementById('status-text'),
+            statusDot: document.getElementById('conn-status'),
+            armBtn: document.getElementById('arm-btn'),
+            throttleSlider: document.getElementById('throttleSlider'),
+            throttleDisplay: document.getElementById('throttle-display'),
+            yawDisplay: document.getElementById('yaw-display'),
+            pitchSlider: document.getElementById('pitchSlider'),
+            rollSlider: document.getElementById('rollSlider'),
+            pitchDisplay: document.getElementById('pitch-display'),
+            rollDisplay: document.getElementById('roll-display'),
+            batteryDisplay: document.getElementById('batteryDisplay'),
+            batteryVoltage: document.getElementById('batteryVoltage'),
+            batteryPercent: document.getElementById('batteryPercent'),
+            batteryStatus: document.getElementById('batteryStatus')
+        };
+
+        // Get IP from URL parameter or use default
+        const urlParams = new URLSearchParams(window.location.search);
+        const droneIp = urlParams.get('ip') || '192.168.4.1';
+        const camStreamUrl = `http://${droneIp}:81/stream`;
+
+        // Video stream state
+        let streamConnected = false;
+        let streamRetryCount = 0;
+        const MAX_RETRY = 10;
+
+        // Video stream functions
+        function initVideoStream() {
+            const videoStream = document.getElementById('videoStream');
+            const streamStatus = document.getElementById('streamStatus');
+            const videoOverlay = document.getElementById('videoOverlay');
+
+            videoStream.onload = function () {
+                streamConnected = true;
+                streamRetryCount = 0;
+                streamStatus.textContent = 'LIVE';
+                streamStatus.classList.remove('disconnected');
+                streamStatus.classList.add('connected');
+                videoOverlay.classList.add('hidden');
+                console.log('✅ ESP32-CAM stream connected');
+            };
+
+            videoStream.onerror = function () {
+                streamConnected = false;
+                streamStatus.textContent = 'DISCONNECTED';
+                streamStatus.classList.remove('connected');
+                streamStatus.classList.add('disconnected');
+                videoOverlay.classList.remove('hidden');
+
+                // Retry connection
+                if (streamRetryCount < MAX_RETRY) {
+                    streamRetryCount++;
+                    console.log(`⚠️ Camera stream error. Retrying (${streamRetryCount}/${MAX_RETRY})...`);
+                    setTimeout(() => {
+                        videoStream.src = camStreamUrl + '?t=' + new Date().getTime();
+                    }, 3000);
+                } else {
+                    console.log('❌ Camera stream failed after max retries');
+                    document.querySelector('.overlay-text').textContent = 'CAMERA NOT AVAILABLE';
+                }
+            };
+
+            // Start stream
+            videoStream.src = camStreamUrl;
+        }
+
+        // Initialize video stream on load
+        setTimeout(initVideoStream, 1000);
+
+        // YAW BUTTONS
+        const yawBtnMap = [
+            { id: 'yaw-left', key: 'yawLeft' },
+            { id: 'yaw-right', key: 'yawRight' }
+        ];
+
+        yawBtnMap.forEach(b => {
+            const btn = document.getElementById(b.id);
+            const triggerStart = (e) => {
+                e.preventDefault();
+                activeInputs[b.key] = true;
+                btn.classList.add('active');
+                if (window.navigator.vibrate) window.navigator.vibrate(5);
+            };
+            const triggerEnd = (e) => {
+                e.preventDefault();
+                activeInputs[b.key] = false;
+                btn.classList.remove('active');
+                channels.yaw = MID_VAL; // Spring back
+            };
+
+            btn.addEventListener('touchstart', triggerStart, { passive: false });
+            btn.addEventListener('touchend', triggerEnd);
+            btn.addEventListener('mousedown', triggerStart);
+            btn.addEventListener('mouseup', triggerEnd);
+            btn.addEventListener('mouseleave', triggerEnd);
+        });
+
+        // PITCH SLIDER - Spring back to center on release with progressive vibration
+        els.pitchSlider.addEventListener('input', () => {
+            channels.pit = parseInt(els.pitchSlider.value);
+
+            const vibIntensity = calculateVibrationIntensity(channels.pit, 1000, 2000, 1500);
+            if (window.navigator.vibrate) {
+                window.navigator.vibrate(vibIntensity);
+            }
+
+            updateUI();
+        });
+
+        els.pitchSlider.addEventListener('touchend', () => {
+            channels.pit = MID_VAL;
+            els.pitchSlider.value = MID_VAL;
+            updateUI();
+        });
+
+        els.pitchSlider.addEventListener('mouseup', () => {
+            channels.pit = MID_VAL;
+            els.pitchSlider.value = MID_VAL;
+            updateUI();
+        });
+
+        // ROLL SLIDER - Spring back to center on release with progressive vibration
+        els.rollSlider.addEventListener('input', () => {
+            channels.rol = parseInt(els.rollSlider.value);
+
+            const vibIntensity = calculateVibrationIntensity(channels.rol, 1000, 2000, 1500);
+            if (window.navigator.vibrate) {
+                window.navigator.vibrate(vibIntensity);
+            }
+
+            updateUI();
+        });
+
+        els.rollSlider.addEventListener('touchend', () => {
+            channels.rol = MID_VAL;
+            els.rollSlider.value = MID_VAL;
+            updateUI();
+        });
+
+        els.rollSlider.addEventListener('mouseup', () => {
+            channels.rol = MID_VAL;
+            els.rollSlider.value = MID_VAL;
+            updateUI();
+        });
+
+        // AUX BUTTONS
+        document.querySelectorAll('.aux-btn').forEach((btn, idx) => {
+            btn.addEventListener('click', () => {
+                const current = channels.aux[idx];
+                const newVal = current > 1500 ? 1000 : 2000;
+                channels.aux[idx] = newVal;
+
+                if (newVal > 1500) btn.classList.add('active');
+                else btn.classList.remove('active');
+
+                if (window.navigator.vibrate) window.navigator.vibrate(10);
+            });
+        });
+
+        // ARM BUTTON
+        els.armBtn.addEventListener('click', () => {
+            isArmed = !isArmed;
+            const armValue = isArmed ? 2000 : 1000;
+
+            if (isArmed) {
+                els.armBtn.textContent = "SYSTEM ARMED";
+                els.armBtn.classList.add('armed');
+                // SAFETY: Start at 1000 (Idle) to prevent instant takeoff
+                channels.thr = 1000;
+                els.throttleSlider.value = 1000;
+                if (window.navigator.vibrate) window.navigator.vibrate([50, 50, 50]);
+            } else {
+                els.armBtn.textContent = "DISARMED";
+                els.armBtn.classList.remove('armed');
+                channels.thr = 1500;
+                els.throttleSlider.value = 1500;
+                channels.rol = MID_VAL;
+                channels.pit = MID_VAL;
+                channels.yaw = MID_VAL;
+                els.pitchSlider.value = MID_VAL;
+                els.rollSlider.value = MID_VAL;
+                if (window.navigator.vibrate) window.navigator.vibrate(50);
+            }
+            updateUI();
+
+            // Notify parent app for flight time tracking
+            try {
+                if (window.parent && window.parent.handleArmStateChange) {
+                    window.parent.handleArmStateChange(armValue);
+                }
+            } catch (e) {
+                console.log('Could not notify parent of ARM state change:', e);
+            }
+        });
+
+        // Helper function to calculate vibration intensity
+        function calculateVibrationIntensity(value, min, max, center) {
+            const range = max - min;
+            const distanceFromCenter = Math.abs(value - center);
+            const normalizedDistance = distanceFromCenter / (range / 2);
+            return Math.floor(5 + (normalizedDistance * 45));
+        }
+
+        // Throttle slider with progressive vibration
+        els.throttleSlider.addEventListener('input', () => {
+            if (!isArmed) {
+                els.throttleSlider.value = 1500;
+                return;
+            }
+            channels.thr = parseInt(els.throttleSlider.value);
+
+            const vibIntensity = calculateVibrationIntensity(channels.thr, 1000, 2000, 1500);
+            if (window.navigator.vibrate) {
+                window.navigator.vibrate(vibIntensity);
+            }
+
+            updateUI();
+        });
+
+        // Auto-center throttle on release, unless at minimum (landing)
+        els.throttleSlider.addEventListener('touchend', () => {
+            if (channels.thr < 1100) {
+                // Stick held low - LANDING MODE - Keep at idle
+                channels.thr = 1000;
+                els.throttleSlider.value = 1000;
+            } else {
+                // Stick in middle/high - Auto-center to hover
+                channels.thr = 1500;
+                els.throttleSlider.value = 1500;
+            }
+            updateUI();
+        });
+
+        els.throttleSlider.addEventListener('mouseup', () => {
+            if (channels.thr < 1100) {
+                channels.thr = 1000;
+                els.throttleSlider.value = 1000;
+            } else {
+                channels.thr = 1500;
+                els.throttleSlider.value = 1500;
+            }
+            updateUI();
+        });
+
+        // CONTROL LOOP - Yaw continuous while held
+        function updateLoop() {
+            if (activeInputs.yawLeft && channels.yaw > MIN_VAL) {
+                channels.yaw -= YAW_RATE;
+            }
+            if (activeInputs.yawRight && channels.yaw < MAX_VAL) {
+                channels.yaw += YAW_RATE;
+            }
+
+            channels.yaw = Math.max(MIN_VAL, Math.min(MAX_VAL, channels.yaw));
+
+            updateUI();
+            requestAnimationFrame(updateLoop);
+        }
+
+        function updateUI() {
+            els.thr.textContent = Math.round(channels.thr).toString().padStart(4, '0');
+            els.yaw.textContent = Math.round(channels.yaw).toString().padStart(4, '0');
+            els.pit.textContent = Math.round(channels.pit).toString().padStart(4, '0');
+            els.rol.textContent = Math.round(channels.rol).toString().padStart(4, '0');
+            els.throttleDisplay.textContent = Math.round(channels.thr);
+            els.yawDisplay.textContent = Math.round(channels.yaw);
+            els.pitchDisplay.textContent = Math.round(channels.pit);
+            els.rollDisplay.textContent = Math.round(channels.rol);
+        }
+
+        // FAILSAFE SYSTEM
+        function triggerFailsafe() {
+            if (!isArmed) return; // Only trigger if drone was armed
+
+            console.log('⚠️ FAILSAFE TRIGGERED - Connection Lost!');
+
+            // DO NOT force disarm immediately on connection loss.
+            // Allow reconnection to resume flight.
+            // isArmed = false;
+
+            // Reset controls to safe state (hover) but keep Armed state
+            els.armBtn.classList.remove('armed');
+            els.armBtn.classList.add('connection-lost');
+            channels.thr = 1500;
+            channels.rol = MID_VAL;
+            channels.pit = MID_VAL;
+            channels.yaw = MID_VAL;
+            els.throttleSlider.value = 1500;
+            els.pitchSlider.value = MID_VAL;
+            els.rollSlider.value = MID_VAL;
+
+            updateUI();
+
+            // Notify parent app
+            try {
+                if (window.parent && window.parent.handleArmStateChange) {
+                    window.parent.handleArmStateChange(armValue);
+                }
+            } catch (e) { }
+
+            // Visual + haptic warning
+            if (window.navigator.vibrate) {
+                window.navigator.vibrate([200, 100, 200, 100, 200]);
+            }
+
+            // Show failsafe warning
+            els.statusText.textContent = '⚠️ FAILSAFE!';
+            els.statusDot.style.background = '#ff003c';
+        }
+
+        // WEBSOCKET CONNECTION
+        function connectWS() {
+            try {
+                ws = new WebSocket(`ws://${droneIp}/ws`);
+
+                ws.onopen = () => {
+                    els.statusDot.classList.add('connected');
+                    els.statusDot.classList.remove('disconnected');
+                    els.statusText.textContent = 'CONNECTED';
+                    if (sendInterval) clearInterval(sendInterval);
+                    sendInterval = setInterval(sendData, 50);
+
+                    els.batteryDisplay.classList.remove('warning', 'critical');
+                    els.batteryStatus.textContent = 'CHECKING...';
+                    els.batteryVoltage.textContent = '--.-V';
+                    els.batteryPercent.textContent = '---';
+                };
+
+                ws.onmessage = (event) => {
+                    try {
+                        const data = JSON.parse(event.data);
+                        if (data.voltage !== undefined || data.percentage !== undefined) {
+                            updateBatteryDisplay(data);
+                        }
+                    } catch (e) { }
+                };
+
+                ws.onclose = () => {
+                    els.statusDot.classList.remove('connected');
+                    els.statusDot.classList.add('disconnected');
+                    els.statusText.textContent = 'DISCONNECTED';
+                    if (sendInterval) { clearInterval(sendInterval); sendInterval = null; }
+
+                    // FAILSAFE: Auto-disarm if connection lost while armed
+                    triggerFailsafe();
+
+                    setTimeout(connectWS, 2000);
+                };
+
+                ws.onerror = () => {
+                    els.statusDot.classList.remove('connected');
+                    els.statusDot.classList.add('disconnected');
+                    els.statusText.textContent = 'DISCONNECTED';
+                    if (sendInterval) { clearInterval(sendInterval); sendInterval = null; }
+
+                    // FAILSAFE: Auto-disarm if connection lost
+                    triggerFailsafe();
+                };
+            } catch (e) {
+                setTimeout(connectWS, 2000);
+            }
+        }
+
+        function updateBatteryDisplay(data) {
+            els.batteryVoltage.textContent = data.voltage.toFixed(1) + 'V';
+            els.batteryPercent.textContent = Math.round(data.percentage) + '%';
+
+            els.batteryDisplay.classList.remove('warning', 'critical');
+
+            if (data.critical) {
+                els.batteryDisplay.classList.add('critical');
+                els.batteryStatus.textContent = '🚨 CRITICAL!';
+            } else if (data.lowBattery) {
+                els.batteryDisplay.classList.add('warning');
+                els.batteryStatus.textContent = '⚠️ LOW BATTERY';
+            } else {
+                els.batteryStatus.textContent = '✓ GOOD';
+            }
+        }
+
+        function sendData() {
+            if (!ws || ws.readyState !== 1) return;
+
+            const payload = {
+                throttle: Math.round(channels.thr),
+                yaw: Math.round(channels.yaw),
+                pitch: Math.round(channels.pit),
+                roll: Math.round(channels.rol),
+                aux1: channels.aux[0],
+                arm: isArmed ? 2000 : 1000,
+                aux3: channels.aux[2],
+                aux4: channels.aux[3],
+                aux5: channels.aux[4],
+                aux6: channels.aux[5],
+                aux7: channels.aux[6],
+                aux8: channels.aux[7]
+            };
+
+            try { ws.send(JSON.stringify(payload)); } catch (e) { }
+        }
+
+        // Start
+        updateLoop();
+        connectWS();
+
+        window.addEventListener('beforeunload', () => {
+            if (sendInterval) clearInterval(sendInterval);
+            if (ws && ws.readyState === 1) ws.close();
+        });
+    </script>
+</body>
+
+</html>

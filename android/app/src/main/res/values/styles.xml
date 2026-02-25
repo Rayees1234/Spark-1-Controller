@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+    MISSION-CRITICAL THEME CONFIGURATION FOR EDGE-TO-EDGE DISPLAY
+    
+    WHY THESE SETTINGS MATTER:
+    1. android:windowTranslucentStatus/Navigation - Allows content behind system bars
+    2. android:windowDrawsSystemBarBackgrounds - Required for transparent bars
+    3. android:statusBarColor/navigationBarColor - TRANSPARENT for edge-to-edge
+    4. android:windowLayoutInDisplayCutoutMode - Handle notches in landscape
+    5. android:enforceNavigationBarContrast - Disabled to prevent system color override
+    -->
+
+    <!-- Base application theme -->
+    <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">
+        <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
+        <item name="colorAccent">@color/colorAccent</item>
+    </style>
+
+    <!-- 
+    TRUE EDGE-TO-EDGE THEME
+    This theme enables content to draw behind system bars with no visible gaps.
+    -->
+    <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <!-- No action bar or title -->
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        
+        <!-- No default background - let WebView fill everything -->
+        <item name="android:background">@null</item>
+        <item name="android:windowBackground">@color/edgeToEdgeBackground</item>
+        
+        <!-- CRITICAL: Transparent system bars for true edge-to-edge -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        
+        <!-- Required for transparent bar colors to work -->
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        
+        <!-- Light icons on dark background (our app has dark UI) -->
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+
+    <!-- 
+    ANDROID 10+ (API 29+) SPECIFIC OVERRIDES
+    These ensure proper edge-to-edge on modern gesture navigation 
+    -->
+    <style name="AppTheme.NoActionBar.EdgeToEdge" parent="AppTheme.NoActionBar">
+        <!-- Disable automatic navigation bar contrast adjustment -->
+        <!-- Without this, Android may add a scrim that causes the visible bar -->
+        <item name="android:enforceNavigationBarContrast">false</item>
+        <item name="android:enforceStatusBarContrast">false</item>
+    </style>
+
+    <!-- Splash screen theme -->
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="android:background">@drawable/splash</item>
+    </style>
+</resources>

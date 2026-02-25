@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>SPARK 1 Transmitter Pro</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+      color: #e6f1ff;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      position: fixed;
+      touch-action: none;
+    }
+
+    @media (orientation: portrait) {
+      body::before {
+        content: '📱 Rotate to Landscape';
+        position: fixed;
+        inset: 0;
+        background: #0a0e27;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        font-size: 5vw;
+        text-align: center;
+        padding: 8vw;
+      }
+
+      .container {
+        display: none !important;
+      }
+    }
+
+    .container {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      padding: 1vh 1.5vw;
+      gap: 1vh;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1vh 2vw;
+      background: rgba(15, 23, 42, 0.95);
+      border-radius: 1.5vh;
+      border: 2px solid #1e3a5f;
+      height: 10vh;
+    }
+
+    .logo {
+      font-size: 2.5vh;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 1vw;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 1vw;
+      padding: 1vh 2vw;
+      border-radius: 3vh;
+      font-size: 1.6vh;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+
+    .status.connected {
+      background: rgba(34, 197, 94, 0.2);
+      color: #4ade80;
+      border: 1px solid #22c55e;
+    }
+
+    .status.disconnected {
+      background: rgba(239, 68, 68, 0.2);
+      color: #f87171;
+      border: 1px solid #ef4444;
+    }
+
+    .status-dot {
+      width: 1.2vh;
+      height: 1.2vh;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    .connected .status-dot {
+      background: #22c55e;
+    }
+
+    .disconnected .status-dot {
+      background: #ef4444;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 0.5;
+        transform: scale(0.9);
+      }
+    }
+
+    /* Main Layout */
+    .main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 2fr 1fr;
+      gap: 1.5vw;
+      overflow: hidden;
+    }
+
+    /* Left Panel - Throttle & Yaw */
+    .left-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 1vh;
+      background: rgba(15, 23, 42, 0.8);
+      border-radius: 2vh;
+      padding: 2vh 1.5vw;
+      border: 2px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .panel-title {
+      font-size: 1.8vh;
+      color: #3b82f6;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-align: center;
+      margin-bottom: 1vh;
+      font-weight: 700;
+    }
+
+    .control-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5vh;
+    }
+
+    .value-display {
+      background: rgba(30, 41, 59, 0.8);
+      border-radius: 1vh;
+      padding: 1vh;
+      text-align: center;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+    }
+
+    .value-label {
+      font-size: 1.3vh;
+      color: #94a3b8;
+      text-transform: uppercase;
+    }
+
+    .value-number {
+      font-size: 3.5vh;
+      font-weight: 700;
+      color: #3b82f6;
+      font-family: 'Courier New', monospace;
+      text-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
+    }
+
+    .button-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.8vh;
+      margin-top: 0.5vh;
+    }
+
+    .ctrl-btn {
+      padding: 3vh 2vh;
+      border: none;
+      border-radius: 1.5vh;
+      font-size: 2.5vh;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, #1e3a5f, #0f172a);
+      color: #3b82f6;
+      border: 2px solid rgba(59, 130, 246, 0.3);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.95);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    .ctrl-btn.active {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: white;
+      border-color: #3b82f6;
+      box-shadow: 0 0 20px rgba(59, 130, 246, 0.6);
+    }
+
+    /* Center Panel */
+    .center-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 1vh;
+    }
+
+    .arm-section {
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 2vh;
+      padding: 2vh;
+      border: 3px solid rgba(239, 68, 68, 0.3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1vh;
+    }
+
+    .arm-btn {
+      width: 100%;
+      padding: 3vh;
+      border: none;
+      border-radius: 2vh;
+      font-size: 3vh;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .arm-btn.disarmed {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: white;
+      border: 3px solid #ef4444;
+      animation: breathe 2s infinite;
+    }
+
+    .arm-btn.armed {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+      border: 3px solid #10b981;
+      box-shadow: 0 0 30px rgba(16, 185, 129, 0.6);
+    }
+
+    @keyframes breathe {
+
+      0%,
+      100% {
+        box-shadow: 0 0 20px rgba(239, 68, 68, 0.4);
+      }
+
+      50% {
+        box-shadow: 0 0 40px rgba(239, 68, 68, 0.8);
+      }
+    }
+
+    .arm-btn:active {
+      transform: scale(0.97);
+    }
+
+    .arm-warning {
+      font-size: 1.4vh;
+      color: #f87171;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.8vh;
+      flex: 1;
+    }
+
+    .telem-card {
+      background: rgba(30, 41, 59, 0.6);
+      backdrop-filter: blur(10px);
+      border-radius: 1.2vh;
+      padding: 1vh;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .telem-label {
+      font-size: 1.2vh;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 0.5vh;
+    }
+
+    .telem-value {
+      font-size: 2.2vh;
+      font-weight: 700;
+      color: #3b82f6;
+      font-family: 'Courier New', monospace;
+    }
+
+    .aux-section {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1vh;
+      background: rgba(15, 23, 42, 0.8);
+      border-radius: 2vh;
+      padding: 1.5vh;
+      border: 2px solid rgba(99, 102, 241, 0.3);
+    }
+
+    .aux-btn {
+      padding: 2vh 1vw;
+      border: none;
+      border-radius: 1.2vh;
+      font-size: 1.6vh;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, #1e3a5f, #0f172a);
+      color: #6366f1;
+      border: 2px solid rgba(99, 102, 241, 0.3);
+    }
+
+    .aux-btn:active {
+      transform: scale(0.95);
+    }
+
+    .aux-btn.active {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: white;
+      border-color: #6366f1;
+      box-shadow: 0 0 20px rgba(99, 102, 241, 0.6);
+    }
+
+    /* Right Panel - Pitch & Roll */
+    .right-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 1vh;
+      background: rgba(15, 23, 42, 0.8);
+      border-radius: 2vh;
+      padding: 2vh 1.5vw;
+      border: 2px solid rgba(139, 92, 246, 0.3);
+    }
+
+    /* Settings Row */
+    .settings-row {
+      display: flex;
+      gap: 1vh;
+      align-items: center;
+      justify-content: center;
+      padding: 0.5vh;
+    }
+
+    .setting-group {
+      display: flex;
+      align-items: center;
+      gap: 0.8vw;
+      background: rgba(30, 41, 59, 0.6);
+      padding: 0.8vh 1.5vw;
+      border-radius: 1vh;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .setting-label {
+      font-size: 1.3vh;
+      color: #94a3b8;
+      white-space: nowrap;
+    }
+
+    .slider {
+      width: 12vw;
+      height: 0.8vh;
+      border-radius: 0.4vh;
+      background: rgba(59, 130, 246, 0.3);
+      outline: none;
+      -webkit-appearance: none;
+    }
+
+    .slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 2.5vh;
+      height: 2.5vh;
+      border-radius: 50%;
+      background: #3b82f6;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.5);
+    }
+
+    .sens-value {
+      font-size: 1.4vh;
+      font-weight: 700;
+      color: #3b82f6;
+      min-width: 4vw;
+      text-align: center;
+    }
+
+    select {
+      padding: 0.8vh 1.5vw;
+      border-radius: 0.8vh;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      background: rgba(15, 23, 42, 0.8);
+      color: #e6f1ff;
+      font-size: 1.3vh;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .locked-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      animation: fadeIn 0.3s;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    .locked-message {
+      background: rgba(15, 23, 42, 0.95);
+      padding: 4vh 6vw;
+      border-radius: 2vh;
+      border: 3px solid #ef4444;
+      text-align: center;
+      animation: scaleIn 0.3s;
+    }
+
+    @keyframes scaleIn {
+      from {
+        transform: scale(0.9);
+        opacity: 0;
+      }
+
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .locked-message h2 {
+      font-size: 3vh;
+      color: #ef4444;
+      margin-bottom: 2vh;
+      text-transform: uppercase;
+    }
+
+    .locked-message p {
+      font-size: 1.8vh;
+      color: #94a3b8;
+      margin-bottom: 1vh;
+    }
+
+    /* Failsafe Overlay */
+    .failsafe-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 0, 60, 0.15);
+      z-index: 99999;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      pointer-events: none;
+      animation: failsafe-pulse 1s infinite;
+    }
+
+    .failsafe-overlay.active {
+      display: flex;
+    }
+
+    .failsafe-content {
+      background: rgba(0, 0, 0, 0.95);
+      border: 3px solid #ef4444;
+      padding: 3vh 5vw;
+      text-align: center;
+      border-radius: 2vh;
+      box-shadow: 0 0 50px rgba(255, 0, 60, 0.8);
+    }
+
+    .failsafe-icon {
+      font-size: 6vh;
+      color: #ef4444;
+      animation: blink 0.5s infinite;
+    }
+
+    .failsafe-title {
+      font-size: 3vh;
+      color: #ef4444;
+      font-weight: 900;
+      letter-spacing: 3px;
+      margin: 1vh 0;
+      text-transform: uppercase;
+    }
+
+    .failsafe-subtitle {
+      font-size: 1.6vh;
+      color: #ffb800;
+      letter-spacing: 2px;
+      margin-bottom: 1vh;
+    }
+
+    .failsafe-throttle {
+      font-family: 'Courier New', monospace;
+      font-size: 3vh;
+      color: #ffb800;
+      font-weight: 700;
+    }
+
+    @keyframes failsafe-pulse {
+
+      0%,
+      100% {
+        background: rgba(255, 0, 60, 0.1);
+      }
+
+      50% {
+        background: rgba(255, 0, 60, 0.25);
+      }
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.3;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div class="logo">🚁 SPARK 1 PRO</div>
+      <div class="settings-row">
+        <div class="setting-group">
+          <span class="setting-label">Sensitivity:</span>
+          <input type="range" class="slider" id="sensitivity" min="30" max="100" value="70"
+            oninput="updateSensitivity()">
+          <span class="sens-value" id="sensValue">70%</span>
+        </div>
+        <div class="setting-group">
+          <span class="setting-label">Rate:</span>
+          <select id="rate" onchange="updateRate()">
+            <option value="20">50Hz</option>
+            <option value="25">40Hz</option>
+            <option value="33">30Hz</option>
+            <option value="50" selected>20Hz</option>
+          </select>
+        </div>
+      </div>
+      <div class="status" id="batteryStatus"
+        style="background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid #22c55e; padding: 1vh 2vw; border-radius: 3vh;">
+        <span>🔋</span>
+        <span id="batteryText">--%</span>
+      </div>
+      <div class="status disconnected" id="status">
+        <div class="status-dot"></div>
+        <span id="statusText">DISCONNECTED</span>
+      </div>
+    </div>
+
+    <!-- Main -->
+    <div class="main">
+      <!-- Left Panel -->
+      <div class="left-panel">
+        <div class="panel-title">⬆️ THROTTLE</div>
+        <div class="control-section">
+          <div class="value-display">
+            <div class="value-label">Current</div>
+            <div class="value-number" id="valThrottle">1000</div>
+          </div>
+          <div class="button-grid">
+            <button class="ctrl-btn" onmousedown="adjustThrottle(10)" onmouseup="stopAdjust()"
+              ontouchstart="adjustThrottle(10)" ontouchend="stopAdjust()">+ 10</button>
+            <button class="ctrl-btn" onmousedown="adjustThrottle(50)" onmouseup="stopAdjust()"
+              ontouchstart="adjustThrottle(50)" ontouchend="stopAdjust()">+ 50</button>
+            <button class="ctrl-btn" onmousedown="adjustThrottle(-10)" onmouseup="stopAdjust()"
+              ontouchstart="adjustThrottle(-10)" ontouchend="stopAdjust()">- 10</button>
+            <button class="ctrl-btn" onmousedown="adjustThrottle(-50)" onmouseup="stopAdjust()"
+              ontouchstart="adjustThrottle(-50)" ontouchend="stopAdjust()">- 50</button>
+          </div>
+        </div>
+
+        <div class="panel-title">↔️ YAW</div>
+        <div class="control-section">
+          <div class="value-display">
+            <div class="value-label">Current</div>
+            <div class="value-number" id="valYaw">1500</div>
+          </div>
+          <div class="button-grid">
+            <button class="ctrl-btn" onmousedown="adjustYaw(-5)" onmouseup="stopAdjust()" ontouchstart="adjustYaw(-5)"
+              ontouchend="stopAdjust()">← LEFT</button>
+            <button class="ctrl-btn" onmousedown="adjustYaw(5)" onmouseup="stopAdjust()" ontouchstart="adjustYaw(5)"
+              ontouchend="stopAdjust()">RIGHT →</button>
+            <button class="ctrl-btn" onclick="centerYaw()" style="grid-column: 1 / -1;">CENTER</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Panel -->
+      <div class="center-panel">
+        <!-- Arm Section -->
+        <div class="arm-section">
+          <button class="arm-btn disarmed" id="armBtn" onclick="toggleArm()">
+            🔒 DISARMED - TAP TO ARM
+          </button>
+          <div class="arm-warning" id="armWarning">Controls locked until armed</div>
+        </div>
+
+        <!-- Telemetry -->
+        <div class="telemetry-grid">
+          <div class="telem-card">
+            <div class="telem-label">Roll</div>
+            <div class="telem-value" id="dispRoll">1500</div>
+          </div>
+          <div class="telem-card">
+            <div class="telem-label">Pitch</div>
+            <div class="telem-value" id="dispPitch">1500</div>
+          </div>
+          <div class="telem-card">
+            <div class="telem-label">Throttle</div>
+            <div class="telem-value" id="dispThrottle">1000</div>
+          </div>
+          <div class="telem-card">
+            <div class="telem-label">Yaw</div>
+            <div class="telem-value" id="dispYaw">1500</div>
+          </div>
+        </div>
+
+        <!-- Aux Channels -->
+        <div class="aux-section">
+          <button class="aux-btn" id="aux1" onclick="toggleAux(1)">AUX 1</button>
+          <button class="aux-btn" id="aux3" onclick="toggleAux(3)">AUX 3</button>
+          <button class="aux-btn" id="aux4" onclick="toggleAux(4)">AUX 4</button>
+        </div>
+      </div>
+
+      <!-- Right Panel -->
+      <div class="right-panel">
+        <div class="panel-title">⬆️ PITCH</div>
+        <div class="control-section">
+          <div class="value-display">
+            <div class="value-label">Current</div>
+            <div class="value-number" id="valPitch">1500</div>
+          </div>
+          <div class="button-grid">
+            <button class="ctrl-btn" onmousedown="adjustPitch(5)" onmouseup="stopAdjust()" ontouchstart="adjustPitch(5)"
+              ontouchend="stopAdjust()">↑ UP</button>
+            <button class="ctrl-btn" onmousedown="adjustPitch(-5)" onmouseup="stopAdjust()"
+              ontouchstart="adjustPitch(-5)" ontouchend="stopAdjust()">↓ DOWN</button>
+            <button class="ctrl-btn" onclick="centerPitch()" style="grid-column: 1 / -1;">CENTER</button>
+          </div>
+        </div>
+
+        <div class="panel-title">↔️ ROLL</div>
+        <div class="control-section">
+          <div class="value-display">
+            <div class="value-label">Current</div>
+            <div class="value-number" id="valRoll">1500</div>
+          </div>
+          <div class="button-grid">
+            <button class="ctrl-btn" onmousedown="adjustRoll(-5)" onmouseup="stopAdjust()" ontouchstart="adjustRoll(-5)"
+              ontouchend="stopAdjust()">← LEFT</button>
+            <button class="ctrl-btn" onmousedown="adjustRoll(5)" onmouseup="stopAdjust()" ontouchstart="adjustRoll(5)"
+              ontouchend="stopAdjust()">RIGHT →</button>
+            <button class="ctrl-btn" onclick="centerRoll()" style="grid-column: 1 / -1;">CENTER</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Locked Overlay -->
+  <div class="locked-overlay" id="lockedOverlay" style="display: none;">
+    <div class="locked-message">
+      <h2>🔒 CONTROLS LOCKED</h2>
+      <p>ARM the drone first to enable controls</p>
+      <p style="color: #3b82f6; margin-top: 1vh;">Tap the ARM button to unlock</p>
+    </div>
+  </div>
+
+  <!-- Failsafe Overlay -->
+  <div class="failsafe-overlay" id="failsafeOverlay">
+    <div class="failsafe-content">
+      <div class="failsafe-icon">⚠</div>
+      <div class="failsafe-title">FAILSAFE ACTIVE</div>
+      <div class="failsafe-subtitle">CONNECTION LOST - AUTO LANDING</div>
+      <div class="failsafe-throttle" id="failsafeThr">THR: 1000</div>
+    </div>
+  </div>
+
+  <script>
+    // State
+    let ws;
+    let sendInterval = 50;
+    let sensitivity = 0.7;
+    let isArmed = false;
+    let adjustInterval = null;
+
+    let state = {
+      throttle: 1000,
+      yaw: 1500,
+      roll: 1500,
+      pitch: 1500,
+      aux1: 1000,
+      armState: 1000,  // v2.2: ARM/DISARM
+      aux3: 1000,      // v2.2: User function
+      aux4: 1000
+    };
+
+    // FAILSAFE STATE
+    let failsafeActive = false;
+    let failsafeInterval = null;
+    const FAILSAFE_DESCENT_RATE = 20;
+    const FAILSAFE_INTERVAL_MS = 100;
+
+    // WebSocket
+    function connectWS() {
+      try {
+        // Get IP from URL parameter or use default
+        const urlParams = new URLSearchParams(window.location.search);
+        const ip = urlParams.get('ip') || '192.168.4.1';
+        ws = new WebSocket(`ws://${ip}/ws`);
+
+        ws.onopen = () => {
+          updateStatus(true);
+          console.log("Connected to drone");
+        };
+
+        ws.onmessage = (event) => {
+          // Parse battery data from ESP32
+          try {
+            const data = JSON.parse(event.data);
+            if (data.percentage !== undefined) {
+              updateBatteryDisplay(Math.round(data.percentage));
+            }
+            if (data.voltage !== undefined) {
+              const percent = Math.round(((data.voltage - 10.5) / (12.6 - 10.5)) * 100);
+              updateBatteryDisplay(Math.max(0, Math.min(100, percent)));
+            }
+          } catch (e) { /* ignore */ }
+        };
+
+        ws.onclose = () => {
+          updateStatus(false);
+          if (isArmed) triggerFailsafe();
+          setTimeout(connectWS, 2000);
+        };
+
+        ws.onerror = () => {
+          updateStatus(false);
+          if (isArmed) triggerFailsafe();
+        };
+      } catch (error) {
+        setTimeout(connectWS, 2000);
+      }
+    }
+
+    function updateBatteryDisplay(percent) {
+      const batteryText = document.getElementById('batteryText');
+      const batteryStatus = document.getElementById('batteryStatus');
+      if (batteryText) {
+        batteryText.textContent = percent + '%';
+        let color = '#22c55e';  // Green
+        if (percent <= 50) color = '#f59e0b';  // Amber
+        if (percent <= 20) color = '#ef4444';  // Red
+        if (batteryStatus) {
+          batteryStatus.style.color = color;
+          batteryStatus.style.borderColor = color;
+          batteryStatus.style.background = `rgba(${parseInt(color.slice(1))})`;
+        }
+      }
+    }
+
+    function updateStatus(connected) {
+      const statusEl = document.getElementById('status');
+      const textEl = document.getElementById('statusText');
+
+      if (connected) {
+        statusEl.classList.remove('disconnected');
+        statusEl.classList.add('connected');
+        textEl.textContent = 'CONNECTED';
+      } else {
+        statusEl.classList.remove('connected');
+        statusEl.classList.add('disconnected');
+        textEl.textContent = 'DISCONNECTED';
+      }
+    }
+
+    // Send data
+    function sendData() {
+      if (!ws || ws.readyState !== 1) return;
+
+      const data = {
+        throttle: state.throttle,
+        yaw: state.yaw,
+        roll: state.roll,
+        pitch: state.pitch,
+        aux1: state.aux1,
+        arm: state.armState,  // v2.2: ARM on CH6
+        aux3: state.aux3      // v2.2: AUX3 on CH7
+      };
+
+      updateDisplays();
+      ws.send(JSON.stringify(data));
+    }
+
+    function updateDisplays() {
+      document.getElementById('valThrottle').textContent = state.throttle;
+      document.getElementById('valYaw').textContent = state.yaw;
+      document.getElementById('valRoll').textContent = state.roll;
+      document.getElementById('valPitch').textContent = state.pitch;
+
+      document.getElementById('dispThrottle').textContent = state.throttle;
+      document.getElementById('dispYaw').textContent = state.yaw;
+      document.getElementById('dispRoll').textContent = state.roll;
+      document.getElementById('dispPitch').textContent = state.pitch;
+    }
+
+    // ARM/DISARM
+    function toggleArm() {
+      isArmed = !isArmed;
+      const btn = document.getElementById('armBtn');
+      const warning = document.getElementById('armWarning');
+      const overlay = document.getElementById('lockedOverlay');
+
+      if (isArmed) {
+        state.throttle = 1000; // Force throttle to idle
+        btn.classList.remove('disarmed');
+        btn.classList.add('armed');
+        btn.innerHTML = '✓ ARMED - TAP TO DISARM';
+        warning.textContent = '⚠️ Controls Active - Fly Safe!';
+        warning.style.color = '#10b981';
+        state.armState = 2000;  // v2.2: ARM channel
+        overlay.style.display = 'none';
+        exitFailsafe();
+      } else {
+        btn.classList.remove('armed');
+        btn.classList.add('disarmed');
+        btn.innerHTML = '🔒 DISARMED - TAP TO ARM';
+        warning.textContent = 'Controls locked until armed';
+        warning.style.color = '#f87171';
+        state.armState = 1000;  // v2.2: DISARM channel
+        state.throttle = 1000; // Reset throttle
+        exitFailsafe();
+        centerAll();
+      }
+    }
+
+    // FAILSAFE SYSTEM
+    function triggerFailsafe() {
+      if (failsafeActive) return;
+      failsafeActive = true;
+      console.log('[FAILSAFE] Auto-landing...');
+      document.getElementById('failsafeOverlay').classList.add('active');
+      if (window.navigator.vibrate) window.navigator.vibrate([200, 100, 200]);
+      state.yaw = state.pitch = state.roll = 1500;
+      failsafeInterval = setInterval(() => {
+        if (state.throttle > 1000) {
+          state.throttle = Math.max(1000, state.throttle - FAILSAFE_DESCENT_RATE);
+          document.getElementById('failsafeThr').textContent = `THR: ${Math.round(state.throttle)}`;
+          updateDisplays();
+          clearInterval(failsafeInterval);
+          // Don't auto-disarm, just exit failsafe mode (keep throttle low)
+          setTimeout(() => { exitFailsafe(); }, 1000);
+        }
+      }, FAILSAFE_INTERVAL_MS);
+    }
+
+    function exitFailsafe() {
+      if (!failsafeActive) return;
+      failsafeActive = false;
+      document.getElementById('failsafeOverlay').classList.remove('active');
+      if (failsafeInterval) { clearInterval(failsafeInterval); failsafeInterval = null; }
+    }
+
+    function checkLocked() {
+      if (!isArmed) {
+        const overlay = document.getElementById('lockedOverlay');
+        overlay.style.display = 'flex';
+        setTimeout(() => {
+          overlay.style.display = 'none';
+        }, 1500);
+        return true;
+      }
+      return false;
+    }
+
+    // Auto-rotate to landscape
+    if (screen.orientation && screen.orientation.lock) {
+      screen.orientation.lock('landscape').catch(() => { });
+    }
+
+    // SIMPLE CONTROL FUNCTIONS - ONE tap = ONE value change
+    // No intervals, no loops, no complexity - just direct value changes
+    function adjustThrottle(amount) {
+      if (checkLocked()) return;
+      state.throttle = Math.max(1000, Math.min(2000, state.throttle + amount));
+      updateDisplays();
+    }
+
+    function adjustYaw(amount) {
+      if (checkLocked()) return;
+      state.yaw = Math.max(1000, Math.min(2000, state.yaw + amount));
+      updateDisplays();
+    }
+
+    function adjustPitch(amount) {
+      if (checkLocked()) return;
+      state.pitch = Math.max(1000, Math.min(2000, state.pitch + amount));
+      updateDisplays();
+    }
+
+    function adjustRoll(amount) {
+      if (checkLocked()) return;
+      state.roll = Math.max(1000, Math.min(2000, state.roll + amount));
+      updateDisplays();
+    }
+
+    // stopAdjust is now a no-op since we don't use intervals
+    function stopAdjust() { /* no-op */ }
+
+    function centerYaw() {
+      state.yaw = 1500;
+      updateDisplays();
+    }
+
+    function centerPitch() {
+      state.pitch = 1500;
+      updateDisplays();
+    }
+
+    function centerRoll() {
+      state.roll = 1500;
+      updateDisplays();
+    }
+
+    function centerAll() {
+      state.roll = 1500;
+      state.pitch = 1500;
+      state.yaw = 1500;
+      updateDisplays();
+    }
+
+    // Aux Channels
+    function toggleAux(channel) {
+      const btnId = 'aux' + channel;
+      const btn = document.getElementById(btnId);
+      const key = 'aux' + channel;
+
+      state[key] = state[key] === 1000 ? 2000 : 1000;
+      btn.classList.toggle('active');
+    }
+
+    // Settings
+    function updateRate() {
+      sendInterval = parseInt(document.getElementById('rate').value);
+      clearInterval(timer);
+      timer = setInterval(sendData, sendInterval);
+    }
+
+    function updateSensitivity() {
+      const val = document.getElementById('sensitivity').value;
+      sensitivity = val / 100;
+      document.getElementById('sensValue').textContent = val + '%';
+    }
+
+    // Start sending
+    let timer = setInterval(sendData, sendInterval);
+
+    // Initialize
+    connectWS();
+    updateDisplays();
+
+    // Prevent gestures
+    document.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+    }, { passive: false });
+
+    document.addEventListener('gesturestart', (e) => {
+      e.preventDefault();
+    });
+
+    // CRITICAL: Global handlers to ensure intervals are ALWAYS cleared
+    // This fixes the throttle stuck issue when finger slides off button
+    document.addEventListener('touchend', stopAdjust);
+    document.addEventListener('touchcancel', stopAdjust);
+    document.addEventListener('mouseup', stopAdjust);
+  </script>
+
+</body>
+
+</html>

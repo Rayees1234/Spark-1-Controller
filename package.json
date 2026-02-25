@@ -1,0 +1,32 @@
+{
+  "name": "spark1-app",
+  "version": "1.0.0",
+  "description": "Spark 1 Drone Controller App",
+  "main": "src/index.html",
+  "scripts": {
+    "start": "npx http-server src -p 3000 -o",
+    "build": "echo 'Web assets ready' && npx cap sync",
+    "android": "npx cap open android",
+    "sync": "npx cap sync android"
+  },
+  "keywords": [
+    "drone",
+    "transmitter",
+    "spark1",
+    "controller"
+  ],
+  "author": "Rayees",
+  "license": "MIT",
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/core": "^6.0.0",
+    "@capacitor/haptics": "^6.0.0",
+    "@capacitor/screen-orientation": "^6.0.2",
+    "@capacitor/splash-screen": "^6.0.0",
+    "@capacitor/status-bar": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0",
+    "http-server": "^14.1.1"
+  }
+}

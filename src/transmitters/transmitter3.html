@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>KINETIC // LINK</title>
+    <!-- Premium Tech Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@500;700&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            /* Palette: Deep Space Industrial */
+            --bg-deep: #050a10;
+            --bg-panel: rgba(16, 24, 35, 0.65);
+            --glass-border: rgba(100, 200, 255, 0.1);
+
+            /* Accents */
+            --neon-blue: #00f3ff;
+            --neon-amber: #ffb800;
+            --neon-red: #ff003c;
+            --neon-green: #00ff9d;
+
+            --text-main: #e0faff;
+            --text-dim: #5c7a8a;
+
+            --font-tech: 'Share Tech Mono', monospace;
+            --font-headings: 'Rajdhani', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            min-height: 100vh;
+            min-height: 100dvh;
+            background-color: var(--bg-deep);
+            background-image:
+                radial-gradient(circle at 50% 50%, #0d1a2b 0%, var(--bg-deep) 70%),
+                linear-gradient(0deg, rgba(0, 243, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 243, 255, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 40px 40px, 40px 40px;
+            color: var(--text-main);
+            font-family: var(--font-tech);
+            overflow: hidden;
+            display: flex;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+        }
+
+        /* Scanline Effect */
+        body::after {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 2;
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+        }
+
+        /* Main Layout */
+        .container {
+            display: grid;
+            grid-template-areas:
+                "aux aux aux"
+                "left dashboard right";
+            grid-template-columns: 1fr 280px 1fr;
+            /* Slightly narrower dashboard */
+            grid-template-rows: 45px 1fr;
+            /* Reduced top row height */
+            width: 100%;
+            height: 100%;
+            padding: 5px;
+            /* Minimal padding */
+            gap: 5px;
+            /* Minimal gap */
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Aux Panel (Now Top) */
+        .aux-panel {
+            grid-area: aux;
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 4px;
+            background: var(--bg-panel);
+            backdrop-filter: blur(5px);
+            border: 1px solid var(--glass-border);
+            padding: 2px;
+            border-radius: 4px;
+        }
+
+        .aux-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            color: var(--text-dim);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.6rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .aux-btn .led {
+            width: 12px;
+            height: 3px;
+            background: #333;
+            margin-top: 2px;
+            box-shadow: 0 0 5px #000;
+        }
+
+        .aux-btn.active {
+            border-color: var(--neon-amber);
+            color: var(--neon-amber);
+            background: rgba(255, 184, 0, 0.05);
+        }
+
+        .aux-btn.active .led {
+            background: var(--neon-amber);
+            box-shadow: 0 0 8px var(--neon-amber);
+        }
+
+        /* Panels (Glassmorphism) */
+        .panel {
+            background: var(--bg-panel);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 4px;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            /* Corner Accents */
+            clip-path: polygon(0 10px, 10px 0,
+                    100% 0, 100% calc(100% - 10px),
+                    calc(100% - 10px) 100%, 0 100%);
+        }
+
+        .panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: 4px;
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+            pointer-events: none;
+        }
+
+        /* Control Clusters (Cross Layout) */
+        .control-cluster {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            grid-template-rows: 1fr 1fr 1fr;
+            gap: 5px;
+            padding: 10px;
+        }
+
+        .cluster-label {
+            position: absolute;
+            top: -8px;
+            left: 10px;
+            background: var(--bg-deep);
+            /* Mask backing */
+            padding: 1px 8px;
+            color: var(--neon-blue);
+            font-family: var(--font-headings);
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            border: 1px solid var(--glass-border);
+            text-transform: uppercase;
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
+            z-index: 5;
+        }
+
+        /* Buttons (Sci-Fi) */
+        .tx-btn {
+            background: linear-gradient(180deg, rgba(40, 50, 60, 0.8), rgba(20, 30, 40, 0.9));
+            border: none;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-dim);
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+            /* Remove sharp clip-path for inner buttons to maximize touch area */
+        }
+
+        /* Active Glow */
+        .tx-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            box-shadow: inset 0 0 20px rgba(0, 243, 255, 0);
+            transition: 0.2s;
+        }
+
+        .tx-btn:active,
+        .tx-btn.active {
+            background: rgba(0, 243, 255, 0.1);
+            color: var(--neon-blue);
+            box-shadow: inset 0 0 0 1px var(--neon-blue), 0 0 15px rgba(0, 243, 255, 0.2);
+        }
+
+        .tx-btn:active::after,
+        .tx-btn.active::after {
+            box-shadow: inset 0 0 20px rgba(0, 243, 255, 0.4);
+        }
+
+        /* Icons/Arrows styling */
+        .tx-btn span {
+            font-family: var(--font-headings);
+            font-weight: 700;
+        }
+
+        /* Left Cluster: Cross Style */
+        #left-cluster {
+            grid-area: left;
+            grid-template-areas:
+                ". thr-up ."
+                "yaw-left . yaw-right"
+                ". thr-down .";
+        }
+
+        #btn-thr-up {
+            grid-area: thr-up;
+            border-bottom: 2px solid var(--neon-blue);
+        }
+
+        #btn-thr-down {
+            grid-area: thr-down;
+            border-top: 2px solid var(--neon-blue);
+        }
+
+        #btn-yaw-left {
+            grid-area: yaw-left;
+            border-right: 2px solid var(--neon-green);
+        }
+
+        #btn-yaw-right {
+            grid-area: yaw-right;
+            border-left: 2px solid var(--neon-green);
+        }
+
+        /* Right Cluster: Cross Style */
+        #right-cluster {
+            grid-area: right;
+            grid-template-areas:
+                ". pitch-fwd ."
+                "roll-left . roll-right"
+                ". pitch-back .";
+        }
+
+        #btn-pitch-fwd {
+            grid-area: pitch-fwd;
+            border-bottom: 2px solid var(--neon-amber);
+        }
+
+        #btn-pitch-back {
+            grid-area: pitch-back;
+            border-top: 2px solid var(--neon-amber);
+        }
+
+        #btn-roll-left {
+            grid-area: roll-left;
+            border-right: 2px solid var(--neon-green);
+        }
+
+        #btn-roll-right {
+            grid-area: roll-right;
+            border-left: 2px solid var(--neon-green);
+        }
+
+        /* Dashboard (Center) */
+        .dashboard {
+            grid-area: dashboard;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            justify-content: center;
+        }
+
+        .hud-display {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 5px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--text-dim);
+            position: relative;
+            justify-content: space-between;
+            /* Distribute space */
+        }
+
+        /* HUD Decoration lines */
+        .hud-display::before,
+        .hud-display::after {
+            content: '';
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border: 2px solid var(--neon-blue);
+            transition: all 0.5s;
+        }
+
+        .hud-display::before {
+            top: -1px;
+            left: -1px;
+            border-right: 0;
+            border-bottom: 0;
+        }
+
+        .hud-display::after {
+            bottom: -1px;
+            right: -1px;
+            border-left: 0;
+            border-top: 0;
+        }
+
+        /* Data Rows Container */
+        .data-group {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        /* Data Rows */
+        .data-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 2px 0;
+            font-size: 0.9rem;
+        }
+
+        .data-label {
+            color: var(--text-dim);
+            font-size: 0.6rem;
+            letter-spacing: 1px;
+        }
+
+        .data-value {
+            color: var(--neon-blue);
+            font-weight: bold;
+            text-shadow: 0 0 5px rgba(0, 243, 255, 0.5);
+            font-family: 'Courier New', monospace;
+        }
+
+        .data-value.active {
+            color: var(--neon-green);
+        }
+
+        /* Status Header */
+        .status-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid var(--glass-border);
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            cursor: pointer;
+        }
+
+        .connection-dot {
+            width: 6px;
+            height: 6px;
+            background: #333;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+            box-shadow: 0 0 0 2px #222;
+        }
+
+        .connected .connection-dot {
+            background: var(--neon-green);
+            box-shadow: 0 0 8px var(--neon-green);
+        }
+
+        /* Arm Button (Middle) */
+        .arm-container {
+            height: 50px;
+            position: relative;
+            margin: 5px 0;
+            /* Spacing from data */
+        }
+
+        #arm-btn {
+            width: 100%;
+            height: 100%;
+            background: rgba(60, 20, 20, 0.4);
+            border: 1px solid var(--neon-red);
+            color: var(--neon-red);
+            font-family: var(--font-headings);
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            /* Hazard stripes */
+            background-image: repeating-linear-gradient(45deg,
+                    transparent,
+                    transparent 10px,
+                    rgba(255, 0, 60, 0.1) 10px,
+                    rgba(255, 0, 60, 0.1) 20px);
+            transition: all 0.3s;
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+        }
+
+        #arm-btn:hover {
+            box-shadow: 0 0 15px var(--neon-red);
+            background: rgba(80, 20, 20, 0.6);
+        }
+
+        #arm-btn.armed {
+            background: rgba(0, 60, 30, 0.6);
+            border-color: var(--neon-green);
+            color: var(--neon-green);
+            box-shadow: 0 0 30px var(--neon-green), inset 0 0 20px var(--neon-green);
+            text-shadow: 0 0 10px var(--neon-green);
+            background-image: none;
+            animation: pulse-armed 2s infinite;
+        }
+
+        @keyframes pulse-armed {
+            0% {
+                box-shadow: 0 0 20px rgba(0, 255, 157, 0.5);
+            }
+
+            50% {
+                box-shadow: 0 0 40px rgba(0, 255, 157, 0.8);
+            }
+
+            100% {
+                box-shadow: 0 0 20px rgba(0, 255, 157, 0.5);
+            }
+        }
+
+        /* Reset Button */
+        .reset-container {
+            height: 35px;
+            position: relative;
+            margin-bottom: 5px;
+        }
+
+        #reset-btn {
+            width: 100%;
+            height: 100%;
+            background: rgba(20, 40, 60, 0.4);
+            border: 1px solid var(--neon-amber);
+            color: var(--neon-amber);
+            font-family: var(--font-headings);
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s;
+            clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+        }
+
+        #reset-btn:hover {
+            box-shadow: 0 0 15px var(--neon-amber);
+            background: rgba(255, 184, 0, 0.15);
+        }
+
+        #reset-btn:active {
+            background: rgba(255, 184, 0, 0.3);
+            box-shadow: 0 0 25px var(--neon-amber);
+        }
+
+        /* Failsafe Overlay */
+        #failsafe-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 0, 60, 0.15);
+            z-index: 9998;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            pointer-events: none;
+            animation: failsafe-pulse 1s infinite;
+        }
+
+        #failsafe-overlay.active {
+            display: flex;
+        }
+
+        .failsafe-content {
+            background: rgba(0, 0, 0, 0.9);
+            border: 2px solid var(--neon-red);
+            padding: 30px 50px;
+            text-align: center;
+            clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px);
+            box-shadow: 0 0 50px rgba(255, 0, 60, 0.5);
+        }
+
+        .failsafe-icon {
+            font-size: 3rem;
+            color: var(--neon-red);
+            animation: blink 0.5s infinite;
+        }
+
+        .failsafe-title {
+            font-family: var(--font-headings);
+            font-size: 1.5rem;
+            color: var(--neon-red);
+            letter-spacing: 3px;
+            margin: 10px 0 5px;
+        }
+
+        .failsafe-subtitle {
+            font-size: 0.8rem;
+            color: var(--neon-amber);
+            letter-spacing: 2px;
+        }
+
+        .failsafe-throttle {
+            font-family: var(--font-tech);
+            font-size: 2rem;
+            color: var(--neon-amber);
+            margin-top: 15px;
+            text-shadow: 0 0 10px var(--neon-amber);
+        }
+
+        @keyframes failsafe-pulse {
+
+            0%,
+            100% {
+                background: rgba(255, 0, 60, 0.1);
+            }
+
+            50% {
+                background: rgba(255, 0, 60, 0.2);
+            }
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        /* Landscape optimized - no orientation lock */
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- AUX PANEL (Top) -->
+        <div class="aux-panel">
+            <div class="aux-btn" data-ch="0">AUX 1<div class="led"></div>
+            </div>
+            <div class="aux-btn" data-ch="1">AUX 2<div class="led"></div>
+            </div>
+            <div class="aux-btn" data-ch="2">AUX 3<div class="led"></div>
+            </div>
+            <div class="aux-btn" data-ch="3">AUX 4<div class="led"></div>
+            </div>
+            <div class="aux-btn" data-ch="4">AUX 5<div class="led"></div>
+            </div>
+            <div class="aux-btn" data-ch="5">AUX 6<div class="led"></div>
+            </div>
+            <div class="aux-btn" data-ch="6">AUX 7<div class="led"></div>
+            </div>
+            <div class="aux-btn" data-ch="7">AUX 8<div class="led"></div>
+            </div>
+        </div>
+
+        <!-- LEFT CLUSTER -->
+        <div id="left-cluster" class="panel control-cluster">
+            <div class="cluster-label">THR / YAW</div>
+            <div id="btn-thr-up" class="tx-btn" data-key="T"><span>▲</span></div>
+            <div id="btn-thr-down" class="tx-btn" data-key="T"><span>▼</span></div>
+            <div id="btn-yaw-left" class="tx-btn" data-key="Y"><span>◀</span></div>
+            <div id="btn-yaw-right" class="tx-btn" data-key="Y"><span>▶</span></div>
+        </div>
+
+        <!-- CENTER DASHBOARD -->
+        <div class="dashboard">
+            <div class="panel hud-display">
+                <!-- Data (TOP) -->
+                <div class="data-group">
+                    <div class="data-row">
+                        <span class="data-label">THROTTLE</span>
+                        <span id="val-thr" class="data-value">1000</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">YAW</span>
+                        <span id="val-yaw" class="data-value">1500</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">PITCH</span>
+                        <span id="val-pit" class="data-value">1500</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">ROLL</span>
+                        <span id="val-rol" class="data-value">1500</span>
+                    </div>
+                </div>
+
+                <!-- Reset Button -->
+                <div class="reset-container">
+                    <button id="reset-btn">⟲ RESET ALL</button>
+                </div>
+
+                <!-- Arm Button (MIDDLE) -->
+                <div class="arm-container">
+                    <button id="arm-btn">DISARMED</button>
+                </div>
+
+                <!-- Status (BOTTOM) -->
+                <div class="status-header">
+                    <span id="conn-status" class="disconnected"><span class="connection-dot"></span><span
+                            id="status-text">DISCONNECTED</span></span>
+                    <span id="battery-display"
+                        style="display: flex; align-items: center; gap: 4px; color: var(--neon-green);">
+                        <span style="font-size: 0.7rem;">🔋</span>
+                        <span id="battery-value" style="font-size: 0.7rem; font-weight: bold;">--%</span>
+                    </span>
+                    <button id="connect-btn"
+                        style="background: rgba(0,243,255,0.1); border: 1px solid var(--neon-blue); color: var(--neon-blue); padding: 2px 8px; font-size: 0.6rem; cursor: pointer; border-radius: 3px;">CONNECT</button>
+                    <span id="data-rate">20 Hz</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT CLUSTER -->
+        <div id="right-cluster" class="panel control-cluster">
+            <div class="cluster-label">PITCH / ROLL</div>
+            <div id="btn-pitch-fwd" class="tx-btn" data-key="P"><span>▲</span></div>
+            <div id="btn-pitch-back" class="tx-btn" data-key="P"><span>▼</span></div>
+            <div id="btn-roll-left" class="tx-btn" data-key="R"><span>◀</span></div>
+            <div id="btn-roll-right" class="tx-btn" data-key="R"><span>▶</span></div>
+        </div>
+    </div>
+
+    <!-- Failsafe Overlay -->
+    <div id="failsafe-overlay">
+        <div class="failsafe-content">
+            <div class="failsafe-icon">⚠</div>
+            <div class="failsafe-title">FAILSAFE ACTIVE</div>
+            <div class="failsafe-subtitle">CONNECTION LOST - AUTO LANDING</div>
+            <div class="failsafe-throttle" id="failsafe-thr">THR: 1000</div>
+        </div>
+    </div>
+
+    <script>
+        // Auto-rotate to landscape
+        if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('landscape').catch(() => { });
+        }
+
+        // CONFIG
+        const MAX_VAL = 2000;
+        const MIN_VAL = 1000;
+        const MID_VAL = 1500;
+
+        // Tuning
+        const RAMP_RATE = 50;        // PWM increment per frame (50 as requested)
+        const THROTTLE_RATE = 50;    // Throttle increment
+        const UPDATE_RATE_MS = 16;
+
+        // STATE
+        let channels = {
+            thr: 1000,
+            yaw: 1500,
+            pit: 1500,
+            rol: 1500,
+            aux: [1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000]
+        };
+
+        let activeInputs = {
+            thrUp: false, thrDown: false,
+            yawLeft: false, yawRight: false,
+            pitFwd: false, pitBack: false,
+            rolLeft: false, rolRight: false
+        };
+
+        let isArmed = false;
+        let ws = null;
+        let packetCount = 0;
+
+        // FAILSAFE STATE
+        let failsafeActive = false;
+        let failsafeInterval = null;
+        let lastConnectionTime = Date.now();
+        const FAILSAFE_TIMEOUT_MS = 1500;  // Trigger failsafe after 1.5 seconds of no connection
+        const FAILSAFE_DESCENT_RATE = 20;  // PWM decrease per interval for smooth landing
+        const FAILSAFE_INTERVAL_MS = 100;  // How often to decrease throttle
+
+        // DOM ELEMENTS
+        const els = {
+            thr: document.getElementById('val-thr'),
+            yaw: document.getElementById('val-yaw'),
+            pit: document.getElementById('val-pit'),
+            rol: document.getElementById('val-rol'),
+            statusText: document.getElementById('status-text'),
+            statusDot: document.getElementById('conn-status'),
+            rate: document.getElementById('data-rate'),
+            armBtn: document.getElementById('arm-btn'),
+            resetBtn: document.getElementById('reset-btn'),
+            failsafeOverlay: document.getElementById('failsafe-overlay'),
+            failsafeThr: document.getElementById('failsafe-thr'),
+            batteryValue: document.getElementById('battery-value'),
+            batteryDisplay: document.getElementById('battery-display')
+        };
+
+        // BUTTON MAPPING
+        const btnMap = [
+            { id: 'btn-thr-up', key: 'thrUp' },
+            { id: 'btn-thr-down', key: 'thrDown' },
+            { id: 'btn-yaw-left', key: 'yawLeft' },
+            { id: 'btn-yaw-right', key: 'yawRight' },
+            { id: 'btn-pitch-fwd', key: 'pitFwd' },
+            { id: 'btn-pitch-back', key: 'pitBack' },
+            { id: 'btn-roll-left', key: 'rolLeft' },
+            { id: 'btn-roll-right', key: 'rolRight' }
+        ];
+
+        // SETUP SIMPLE CLICK LISTENERS (Fixes stuck throttle issue)
+        // THR / YAW
+        // THR / YAW
+        document.getElementById('btn-thr-up').addEventListener('click', () => {
+            if (isArmed) {
+                channels.thr = Math.min(MAX_VAL, channels.thr + RAMP_RATE);
+                updateUI();
+                if (window.navigator.vibrate) window.navigator.vibrate(5);
+            }
+        });
+        document.getElementById('btn-thr-down').addEventListener('click', () => {
+            // Always allow lowering throttle, even if disarmed (safety)
+            channels.thr = Math.max(MIN_VAL, channels.thr - RAMP_RATE);
+            updateUI();
+            if (window.navigator.vibrate) window.navigator.vibrate(5);
+        });
+        document.getElementById('btn-yaw-left').addEventListener('click', () => {
+            channels.yaw = Math.max(MIN_VAL, channels.yaw - RAMP_RATE);
+            updateUI();
+        });
+        document.getElementById('btn-yaw-right').addEventListener('click', () => {
+            channels.yaw = Math.min(MAX_VAL, channels.yaw + RAMP_RATE);
+            updateUI();
+        });
+
+        // PITCH / ROLL
+        document.getElementById('btn-pitch-fwd').addEventListener('click', () => {
+            channels.pit = Math.min(MAX_VAL, channels.pit + RAMP_RATE);
+            updateUI();
+        });
+        document.getElementById('btn-pitch-back').addEventListener('click', () => {
+            channels.pit = Math.max(MIN_VAL, channels.pit - RAMP_RATE);
+            updateUI();
+        });
+        document.getElementById('btn-roll-left').addEventListener('click', () => {
+            channels.rol = Math.max(MIN_VAL, channels.rol - RAMP_RATE);
+            updateUI();
+        });
+        document.getElementById('btn-roll-right').addEventListener('click', () => {
+            channels.rol = Math.min(MAX_VAL, channels.rol + RAMP_RATE);
+            updateUI();
+        });
+
+        // AUX BUTTONS
+        document.querySelectorAll('.aux-btn').forEach((btn, idx) => {
+            btn.addEventListener('click', () => {
+                const current = channels.aux[idx];
+                const newVal = current > 1500 ? 1000 : 2000;
+                channels.aux[idx] = newVal;
+
+                if (newVal > 1500) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+        });
+
+        // ARM BUTTON - Toggle armed state
+        els.armBtn.addEventListener('click', () => {
+            if (window.navigator.vibrate) window.navigator.vibrate(30);
+
+            // Safety check: don't allow arming if throttle is not at minimum
+            if (!isArmed && channels.thr > MIN_VAL) {
+                alert('⚠️ Lower throttle to minimum before arming!');
+                return;
+            }
+
+            isArmed = !isArmed;
+            updateArmState();
+
+            // Notify parent app for flight time tracking
+            try {
+                if (window.parent && window.parent.handleArmStateChange) {
+                    window.parent.handleArmStateChange(isArmed ? 2000 : 1000);
+                }
+            } catch (e) {
+                console.log('Could not notify parent of ARM state change:', e);
+            }
+        });
+
+        // RESET BUTTON - Reset all controls to safe values
+        els.resetBtn.addEventListener('click', () => {
+            if (window.navigator.vibrate) window.navigator.vibrate([20, 50, 20]);
+
+            channels.thr = MIN_VAL;
+            channels.yaw = MID_VAL;
+            channels.pit = MID_VAL;
+            channels.rol = MID_VAL;
+            updateUI();
+        });
+
+        // Update arm button appearance
+        function updateArmState() {
+            if (isArmed) {
+                channels.thr = 1000; // Force throttle to idle
+                els.armBtn.textContent = 'ARMED';
+                els.armBtn.classList.add('armed');
+            } else {
+                els.armBtn.textContent = 'DISARMED';
+                els.armBtn.classList.remove('armed');
+                // Safety: reset throttle when disarming
+                channels.thr = MIN_VAL;
+                channels.yaw = MID_VAL;
+                channels.pit = MID_VAL;
+                channels.rol = MID_VAL;
+                updateUI();
+            }
+        }
+
+        // BATTERY STATE
+        let batteryPercent = 0;
+
+        // Loop only needed for UI updates? No, UI is updated on click.
+        // We only need loop to send data.
+        function updateLoop() {
+            updateUI(); // Ensure UI stays in sync
+            requestAnimationFrame(updateLoop);
+        }
+
+        function approach(current, target, rate) {
+            if (Math.abs(current - target) < rate) return target;
+            return current < target ? current + rate : current - rate;
+        }
+
+        function updateUI() {
+            els.thr.textContent = Math.round(channels.thr).toString().padStart(4, '0');
+            els.yaw.textContent = Math.round(channels.yaw).toString().padStart(4, '0');
+            els.pit.textContent = Math.round(channels.pit).toString().padStart(4, '0');
+            els.rol.textContent = Math.round(channels.rol).toString().padStart(4, '0');
+        }
+
+        // Update battery display with color coding
+        function updateBatteryDisplay(percent) {
+            if (els.batteryValue) {
+                els.batteryValue.textContent = percent + '%';
+
+                // Color code based on battery level
+                let color;
+                if (percent > 50) {
+                    color = 'var(--neon-green)';  // Green: Good
+                } else if (percent > 20) {
+                    color = 'var(--neon-amber)';  // Amber: Warning
+                } else {
+                    color = 'var(--neon-red)';    // Red: Critical
+                }
+
+                if (els.batteryDisplay) {
+                    els.batteryDisplay.style.color = color;
+                }
+            }
+        }
+
+        // WEBSOCKET CONNECTION
+        const connectBtn = document.getElementById('connect-btn');
+        // Get IP from URL parameter or use default
+        const urlParams = new URLSearchParams(window.location.search);
+        const droneIp = urlParams.get('ip') || '192.168.4.1';
+        const ESP32_URL = `ws://${droneIp}/ws`;
+
+        connectBtn.addEventListener('click', () => {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                // Disconnect
+                ws.close();
+            } else {
+                // Connect
+                connectToESP32();
+            }
+        });
+
+        function connectToESP32() {
+            els.statusText.textContent = "CONNECTING...";
+            els.statusText.style.color = "var(--neon-amber)";
+            connectBtn.textContent = "...";
+
+            try {
+                ws = new WebSocket(ESP32_URL);
+
+                ws.onopen = () => {
+                    els.statusDot.classList.add('connected');
+                    els.statusDot.classList.remove('disconnected');
+                    els.statusText.textContent = "CONNECTED";
+                    els.statusText.style.color = "var(--neon-green)";
+                    connectBtn.textContent = "DISCONNECT";
+                    connectBtn.style.borderColor = "var(--neon-red)";
+                    connectBtn.style.color = "var(--neon-red)";
+                    connectBtn.style.background = "rgba(255,0,60,0.1)";
+
+                    // Connection established - update heartbeat and exit failsafe
+                    lastConnectionTime = Date.now();
+                    exitFailsafe();
+                };
+
+                ws.onmessage = (event) => {
+                    // Update heartbeat on any message from ESP32
+                    lastConnectionTime = Date.now();
+
+                    // Parse battery data from ESP32
+                    try {
+                        const data = JSON.parse(event.data);
+                        if (data.percentage !== undefined) {
+                            batteryPercent = Math.round(data.percentage);
+                            updateBatteryDisplay(batteryPercent);
+                        }
+                        // Also support voltage-based battery (e.g., 3S LiPo: 12.6V = 100%, 10.5V = 0%)
+                        if (data.voltage !== undefined) {
+                            const voltage = data.voltage;
+                            const minVoltage = 10.5;  // 3S LiPo minimum
+                            const maxVoltage = 12.6;  // 3S LiPo maximum
+                            batteryPercent = Math.round(((voltage - minVoltage) / (maxVoltage - minVoltage)) * 100);
+                            batteryPercent = Math.max(0, Math.min(100, batteryPercent));
+                            updateBatteryDisplay(batteryPercent);
+                        }
+                    } catch (e) {
+                        // Ignore parse errors for non-JSON messages
+                    }
+                };
+
+                ws.onclose = () => {
+                    setDisconnected();
+                    // Trigger failsafe if armed
+                    if (isArmed) {
+                        triggerFailsafe();
+                    }
+                    // Auto-reconnect after disconnect
+                    autoReconnect();
+                };
+
+                ws.onerror = () => {
+                    setDisconnected();
+                    // Trigger failsafe if armed
+                    if (isArmed) {
+                        triggerFailsafe();
+                    }
+                    // Auto-reconnect after error
+                    autoReconnect();
+                };
+            } catch (e) {
+                setDisconnected();
+                autoReconnect();
+            }
+        }
+
+        function setDisconnected() {
+            ws = null;
+            els.statusDot.classList.remove('connected');
+            els.statusDot.classList.add('disconnected');
+            els.statusText.textContent = "DISCONNECTED";
+            els.statusText.style.color = "var(--text-dim)";
+            connectBtn.textContent = "CONNECT";
+            connectBtn.style.borderColor = "var(--neon-blue)";
+            connectBtn.style.color = "var(--neon-blue)";
+            connectBtn.style.background = "rgba(0,243,255,0.1)";
+        }
+
+        // FAILSAFE SYSTEM - Auto-land on connection loss
+        function triggerFailsafe() {
+            if (failsafeActive) return;  // Already in failsafe
+
+            failsafeActive = true;
+            console.log('[FAILSAFE] Connection lost! Initiating auto-land...');
+
+            // Show failsafe overlay
+            els.failsafeOverlay.classList.add('active');
+
+            // Vibration alert
+            if (window.navigator.vibrate) {
+                window.navigator.vibrate([200, 100, 200, 100, 200]);
+            }
+
+            // Center pitch, roll, yaw for stable descent
+            channels.pit = MID_VAL;
+            channels.rol = MID_VAL;
+            channels.yaw = MID_VAL;
+
+            // Gradually reduce throttle for smooth landing
+            failsafeInterval = setInterval(() => {
+                if (channels.thr > MIN_VAL) {
+                    channels.thr = Math.max(MIN_VAL, channels.thr - FAILSAFE_DESCENT_RATE);
+                    els.failsafeThr.textContent = `THR: ${Math.round(channels.thr)}`;
+                    updateUI();
+                } else {
+                    // Throttle at minimum - landing complete
+                    clearInterval(failsafeInterval);
+                    failsafeInterval = null;
+
+                    // Landing complete
+                    setTimeout(() => {
+                        // isArmed = false; // Don't auto-disarm
+                        exitFailsafe();
+                        console.log('[FAILSAFE] Auto-land complete. Holding state.');
+                    }, 1000);
+                }
+            }, FAILSAFE_INTERVAL_MS);
+        }
+
+        function exitFailsafe() {
+            if (!failsafeActive) return;
+
+            failsafeActive = false;
+            els.failsafeOverlay.classList.remove('active');
+
+            if (failsafeInterval) {
+                clearInterval(failsafeInterval);
+                failsafeInterval = null;
+            }
+
+            console.log('[FAILSAFE] Failsafe mode exited.');
+        }
+
+        // Connection heartbeat monitor - DISABLED because ESP32 doesn't send responses
+        // The failsafe will trigger on ws.onclose/onerror instead
+        // setInterval(() => {
+        //     if (isArmed && ws && ws.readyState === WebSocket.OPEN) {
+        //         const timeSinceLastMsg = Date.now() - lastConnectionTime;
+        //         if (timeSinceLastMsg > FAILSAFE_TIMEOUT_MS) {
+        //             console.log(`[FAILSAFE] Heartbeat timeout (${timeSinceLastMsg}ms). Triggering failsafe...`);
+        //             triggerFailsafe();
+        //         }
+        //     }
+        // }, 500);
+
+        function sendData() {
+            // Match ESP32 protocol format
+            const data = {
+                throttle: Math.round(channels.thr),
+                yaw: Math.round(channels.yaw),
+                roll: Math.round(channels.rol),
+                pitch: Math.round(channels.pit),
+                aux1: channels.aux ? channels.aux[0] : 1000,  // FIX: Read from state
+                arm: isArmed ? 2000 : 1000,  // v2.2: ARM state on CH6
+                aux3: channels.aux ? channels.aux[2] : 1000   // FIX: Read from state
+            };
+
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify(data));
+                // Update heartbeat on successful send (ESP32 doesn't echo back)
+                lastConnectionTime = Date.now();
+            }
+        }
+
+        // Send data at 20 Hz (every 50ms)
+        setInterval(() => {
+            sendData();
+        }, 50);
+
+        // INIT
+        updateLoop();
+
+        // AUTO-CONNECT on page load
+        setTimeout(() => {
+            connectToESP32();
+        }, 500);
+
+        // AUTO-RECONNECT function - call this on disconnect
+        function autoReconnect() {
+            setTimeout(() => {
+                console.log('[AUTO-RECONNECT] Attempting to reconnect...');
+                connectToESP32();
+            }, 2000);
+        }
+
+    </script>
+</body>
+
+</html>

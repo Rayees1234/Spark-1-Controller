@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark theme colors to match app design -->
+    <color name="colorPrimary">#030508</color>
+    <color name="colorPrimaryDark">#000000</color>
+    <color name="colorAccent">#00f3ff</color>
+    
+    <!-- Status bar should be black/dark -->
+    <color name="statusBarColor">#000000</color>
+    <color name="navigationBarColor">#000000</color>
+    
+    <!-- Edge-to-edge background - matches transmitter dark theme -->
+    <color name="edgeToEdgeBackground">#030508</color>
+</resources>
